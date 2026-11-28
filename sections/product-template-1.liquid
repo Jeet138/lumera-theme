@@ -256,6 +256,28 @@
                     {% endcase %}
                   {% endfor %}
 
+                  {%- comment -%} ===== BRIDAL SET: Ring Details + Band Details ===== {%- endcomment -%}
+                  {% assign is_bridal = false %}
+                  {% for c in product.collections %}
+                    {% if c.handle == 'bridal-set' or c.handle == 'bridal-sets' %}
+                      {% assign is_bridal = true %}
+                      {% assign details_title = 'Ring Details' %}
+                      {% assign show_ring_diagram = true %}
+                      {% break %}
+                    {% endif %}
+                  {% endfor %}
+
+                  {% assign has_band_stone = false %}
+                  {% if product.metafields.ring_details.band_diamond_type != blank
+                    or product.metafields.ring_details.band_shape != blank
+                    or product.metafields.ring_details.band_color != blank
+                    or product.metafields.ring_details.band_carat_weight != blank
+                    or product.metafields.ring_details.band_clarity != blank
+                    or product.metafields.ring_details.band_measurement != blank
+                  %}
+                    {% assign has_band_stone = true %}
+                  {% endif %}
+
                   {% assign has_center_stone = false %}
                   {% assign has_side_stone = false %}
 
@@ -278,6 +300,7 @@
                     {% assign has_side_stone = true %}
                   {% endif %}
 
+                  {%- comment -%} ===== RING DETAILS ===== {%- endcomment -%}
                   {% if product.metafields.ring_details.height != blank
                     or product.metafields.ring_details.width != blank
                     or has_center_stone
@@ -452,6 +475,123 @@
                         </div>
                       </div>
                     </div>
+                  {% endif %}
+
+                  {%- comment -%} ===== BAND DETAILS (sirf bridal-set collection) ===== {%- endcomment -%}
+                  {% if is_bridal %}
+                    {% if product.metafields.ring_details.band_height != blank
+                      or product.metafields.ring_details.band_width != blank
+                      or has_band_stone
+                    %}
+                      <div class="accordion">
+                        <div
+                          class="tabcustom h6"
+                          data-toggle="collapse"
+                          data-target="#band-details-{{ block.id }}"
+                          aria-expanded="true"
+                        >
+                          Band Details
+                        </div>
+
+                        <div id="band-details-{{ block.id }}" class="collapse show tab-content">
+                          <div class="py-3">
+                            <div class="ring-diagrams">
+                              {% if product.metafields.ring_details.band_height != blank %}
+                                <div class="ring-diagram-item">
+                                  <img
+                                    src="https://cdn.shopify.com/s/files/1/0790/0876/0059/files/Engagement-ring-height.svg"
+                                    alt="Band Height"
+                                    width="65"
+                                    height="70"
+                                  >
+                                  <p class="ring-dim-label">
+                                    Height&nbsp;
+                                    <strong>{{ product.metafields.ring_details.band_height.value }} MM</strong>
+                                  </p>
+                                </div>
+                              {% endif %}
+
+                              {% if product.metafields.ring_details.band_width != blank %}
+                                <div class="ring-diagram-item">
+                                  <img
+                                    src="https://cdn.shopify.com/s/files/1/0790/0876/0059/files/Engagement-ring-width.svg"
+                                    alt="Band Width"
+                                    width="65"
+                                    height="70"
+                                  >
+                                  <p class="ring-dim-label">
+                                    Width&nbsp;
+                                    <strong>{{ product.metafields.ring_details.band_width.value }} MM</strong>
+                                  </p>
+                                </div>
+                              {% endif %}
+                            </div>
+
+                            {% if has_band_stone %}
+                              <div class="stone-details-grid">
+                                <div class="stone-column">
+                                  <h3 class="stone-heading">Stone Details</h3>
+
+                                  {% if product.metafields.ring_details.band_diamond_type != blank %}
+                                    <div class="stone-row">
+                                      <span class="stone-label">Diamond Type :</span>
+                                      <span class="stone-value">
+                                        {{- product.metafields.ring_details.band_diamond_type.value -}}
+                                      </span>
+                                    </div>
+                                  {% endif %}
+
+                                  {% if product.metafields.ring_details.band_shape != blank %}
+                                    <div class="stone-row">
+                                      <span class="stone-label">Shape :</span>
+                                      <span class="stone-value">
+                                        {{- product.metafields.ring_details.band_shape.value -}}
+                                      </span>
+                                    </div>
+                                  {% endif %}
+
+                                  {% if product.metafields.ring_details.band_color != blank %}
+                                    <div class="stone-row">
+                                      <span class="stone-label">Color :</span>
+                                      <span class="stone-value">
+                                        {{- product.metafields.ring_details.band_color.value -}}
+                                      </span>
+                                    </div>
+                                  {% endif %}
+
+                                  {% if product.metafields.ring_details.band_carat_weight != blank %}
+                                    <div class="stone-row">
+                                      <span class="stone-label">Carat Weight :</span>
+                                      <span class="stone-value">
+                                        {{- product.metafields.ring_details.band_carat_weight.value -}}
+                                      </span>
+                                    </div>
+                                  {% endif %}
+
+                                  {% if product.metafields.ring_details.band_clarity != blank %}
+                                    <div class="stone-row">
+                                      <span class="stone-label">Clarity :</span>
+                                      <span class="stone-value">
+                                        {{- product.metafields.ring_details.band_clarity.value -}}
+                                      </span>
+                                    </div>
+                                  {% endif %}
+
+                                  {% if product.metafields.ring_details.band_measurement != blank %}
+                                    <div class="stone-row">
+                                      <span class="stone-label">Measurement :</span>
+                                      <span class="stone-value">
+                                        {{- product.metafields.ring_details.band_measurement.value -}}
+                                      </span>
+                                    </div>
+                                  {% endif %}
+                                </div>
+                              </div>
+                            {% endif %}
+                          </div>
+                        </div>
+                      </div>
+                    {% endif %}
                   {% endif %}
                 {%- else -%}
                   <div class="product-block product-single__description" itemprop="description">
