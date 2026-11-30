@@ -1071,7 +1071,7 @@
           "type": "ai_gen_block_1474e00",
           "name": "Countdown timer banner",
           "settings": {
-            "end_date": "2026-11-30",
+            "end_date": "2026-12-31",
             "end_time": "23:59:59",
             "expired_message": "This offer has ended",
             "offer_text": "Limited Time Offer",
@@ -1544,7 +1544,7 @@
             "button_spacing": 28,
             "background_color": "#fef8f1",
             "heading_color": "#000000",
-            "text_color": "#041C07",
+            "text_color": "#041c07",
             "button_bg_color": "#041c07",
             "button_hover_bg_color": "#ffffff",
             "button_text_color": "#ffffff",
