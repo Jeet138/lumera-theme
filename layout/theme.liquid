@@ -531,6 +531,19 @@
       render 'popup-compare'
       render 'header-js'
     -%}
+    <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('a').forEach(function (a) {
+      var text = a.textContent.trim();
+      if (/^five\s*carat/i.test(text) && !a.querySelector('.new-badge')) {
+        var badge = document.createElement('span');
+        badge.className = 'new-badge';
+        badge.textContent = 'New';
+        a.appendChild(badge);
+      }
+    });
+  });
+</script>
   </body>
  
   <style>

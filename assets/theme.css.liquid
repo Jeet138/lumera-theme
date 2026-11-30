@@ -1,3 +1,24 @@
+.new-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: #fff;
+  background: #e63946;
+  border-radius: 10px;
+  vertical-align: middle;
+  animation: newBlink 1s ease-in-out infinite;
+}
+
+@keyframes newBlink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(230, 57, 70, .6); }
+  50%      { opacity: .35; box-shadow: 0 0 8px 3px rgba(230, 57, 70, .5); }
+}
+
 /* Fix Hextom currency dropdown cutting off in mobile drawer */
 .drawer__nav-item [class*="hxo"] {
   max-width: 100% !important;
