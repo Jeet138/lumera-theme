@@ -291,7 +291,7 @@
       padding-right:40px;
     }
     .row .footer-column:last-child{
-      padding-right:40px;
+      padding-right:var(--g-hgutter);
     }
   }
   .site-footer--head{
@@ -302,25 +302,6 @@
   @media (max-width:749px){
     .site-footer--head{
       padding: var(--footer-paddingtop-m) 0 var(--footer-paddingbottom-m) 0;
-    }
-  }
-
-  /* ===== Center align: Category / Shop By Shape / Policies / Experience (menu blocks) ===== */
-  @media (min-width: 750px) {
-    .site-footer .footer-menu-center,
-    .site-footer .footer-menu-center .site-footer__section-title,
-    .site-footer .footer-menu-center .site-footer__list,
-    .site-footer .footer-menu-center .site-footer__list-item {
-      text-align: center !important;
-    }
-
-    .site-footer .footer-menu-center .site-footer__list {
-      padding: 0 !important;
-      margin: 0 !important;
-    }
-
-    .site-footer .footer-menu-center .site-footer__list-item a {
-      display: inline-block;
     }
   }
 </style>
@@ -439,7 +420,7 @@
                 </div>
               {%- when 'menu' -%}
                 {%- if linklists[block.settings.link_list].links.size > 0 -%}
-                  <div class="site-footer__section footer-menu-center text-lg-{{ footer_align_title }}">
+                  <div class="site-footer__section text-lg-{{ footer_align_title }}">
                     {%- if linklists[block.settings.link_list].title != blank -%}
                       <h4 class="h5 site-footer__section-title">{{ linklists[block.settings.link_list].title }}</h4>
                     {%- endif -%}
@@ -636,6 +617,7 @@
                     justify-content:center;
                 }
             }
+            }
           </style>
         </div>
 
@@ -772,7 +754,6 @@
 
   customElements.define('localization-form', LocalizationForm);
 {% endjavascript %}
-
 
 {% schema %}
 {
