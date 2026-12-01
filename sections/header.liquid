@@ -320,6 +320,40 @@
     top: -20px;
     height: 20px;
   }
+
+  /* ===== FLAT LIST (direct links, no heading) ===== */
+  .site-header .meganav.meganav-flat {
+    min-width: 200px !important;
+    padding: 18px 30px 20px !important;
+  }
+  .site-header .meganav-flat .mega-flat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .site-header .meganav-flat .mega-flat-list li {
+    margin: 0;
+    padding: 0;
+  }
+  .site-header .meganav-flat .mega-flat-list a {
+    display: block;
+    padding: 7px 0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    color: #222;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease, padding-left 0.2s ease;
+  }
+  .site-header .meganav-flat .mega-flat-list a:hover {
+    color: #c9a227;
+    padding-left: 4px;
+  }
 </style>
 
 <script>
@@ -359,26 +393,47 @@
 
       var allMegas = document.querySelectorAll('.menudesk-left .meganav, .menudesk-right .meganav');
 
-     /* ---- Engagement = full width, baaki sab = compact dropdown ---- */
-  allMegas.forEach(function (mega) {
-    var li = mega.closest('li') || mega.parentElement;
-    var topLink = li && li.querySelector('a');
-    var isFull = topLink && CONFIG.parentMatch.test(topLink.textContent);
+      /* ---- Engagement = full width, baaki sab = compact dropdown ---- */
+      allMegas.forEach(function (mega) {
+        var li = mega.closest('li') || mega.parentElement;
+        var topLink = li && li.querySelector('a');
+        var isFull = topLink && CONFIG.parentMatch.test(topLink.textContent);
 
-    if (!isFull) {
-      mega.classList.add('meganav-compact');
-      if (li) li.classList.add('mega-li-compact');
-      return; /* parent li relative hi rahega */
-    }
+        if (!isFull) {
+          mega.classList.add('meganav-compact');
+          if (li) li.classList.add('mega-li-compact');
 
-    var el = mega.parentElement;
-    while (el && el !== header && el !== document.body) {
-      if (window.getComputedStyle(el).position === 'relative') {
-        el.style.setProperty('position', 'static', 'important');
-      }
-      el = el.parentElement;
-    }
-  });
+          /* Agar andar sirf headings hain (koi 3rd-level link nahi) to simple vertical list banao */
+          var allLinks = Array.prototype.slice.call(mega.querySelectorAll('a'));
+          var headLinks = allLinks.filter(function (a) { return a.closest('.mega-heading'); });
+          var subLinks  = allLinks.filter(function (a) { return !a.closest('.mega-heading'); });
+
+          if (headLinks.length && !subLinks.length) {
+            var flat = document.createElement('ul');
+            flat.className = 'mega-flat-list';
+            headLinks.forEach(function (a) {
+              var item = document.createElement('li');
+              var link = document.createElement('a');
+              link.href = a.getAttribute('href');
+              link.textContent = a.textContent.replace(/\s+/g, ' ').trim();
+              item.appendChild(link);
+              flat.appendChild(item);
+            });
+            Array.prototype.forEach.call(mega.children, function (ch) { ch.style.display = 'none'; });
+            mega.appendChild(flat);
+            mega.classList.add('meganav-flat');
+          }
+          return; /* parent li relative hi rahega */
+        }
+
+        var el = mega.parentElement;
+        while (el && el !== header && el !== document.body) {
+          if (window.getComputedStyle(el).position === 'relative') {
+            el.style.setProperty('position', 'static', 'important');
+          }
+          el = el.parentElement;
+        }
+      });
 
       /* ---- Engagement Ring dropdown: 2 columns + preview image ---- */
       allMegas.forEach(function (mega) {
