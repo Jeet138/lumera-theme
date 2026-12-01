@@ -1,5 +1,5 @@
 {%- comment -%}
-  Site loader: shown on every page load. When the page is ready, the centre logo
+  Site loader: shown on every page load. When the page has loaded, the centre logo
   flies into the header logo (.site-header .lh__logo img) while the rest fades out.
   Rendered at the very top of <body> in layout/theme.liquid.
 {%- endcomment -%}
@@ -9,7 +9,7 @@
   background:#fef8f1;
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
-  transition:opacity .25s ease, visibility .25s ease;
+  transition:opacity .6s ease, visibility .6s ease;
 }
 #site-loader.loaded{ opacity:0; visibility:hidden; }
 
@@ -80,25 +80,25 @@
 }
 
 /* Exit: the logo flies into the header logo while everything else fades away */
-#site-loader .ld-wrap{ transition:transform .5s cubic-bezier(.7,0,.25,1); will-change:transform; }
-#site-loader.is-leaving{ background-color:transparent; pointer-events:none; transition:background-color .35s ease; }
+#site-loader .ld-wrap{ transition:transform .9s cubic-bezier(.7,0,.25,1) .1s; will-change:transform; }
+#site-loader.is-leaving{ background-color:transparent; pointer-events:none; transition:background-color .7s ease .15s; }
 #site-loader.is-leaving .ld-ring,
 #site-loader.is-leaving .ld-spark,
 #site-loader.is-leaving .ld-brand,
 #site-loader.is-leaving .ld-sub,
-#site-loader.is-leaving .ld-line{ opacity:0; transition:opacity .2s ease; }
+#site-loader.is-leaving .ld-line{ opacity:0; transition:opacity .3s ease; }
 #site-loader.is-leaving .ld-logo{ animation:none; border-radius:0; overflow:visible; }
 #site-loader.is-leaving .ld-logo::after{ display:none; }
 /* In flight, cross-fade from the round loader image to a copy of the transparent header logo */
-#site-loader .ld-logo img{ transition:opacity .2s ease; }
+#site-loader .ld-logo img{ transition:opacity .35s ease; }
 #site-loader .ld-ghost{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; mix-blend-mode:normal; opacity:0; }
 #site-loader.is-leaving .ld-ghost{ opacity:1; }
 #site-loader.is-leaving .ld-logo img:not(.ld-ghost){ opacity:0; }
-#site-loader .ld-logo{ transition:opacity .15s ease; }
+#site-loader .ld-logo{ transition:opacity .3s ease; }
 #site-loader.is-landed .ld-logo{ opacity:0; }
 /* The header logo stays hidden until the flying logo lands on it */
 html.ld-on .site-header .lh__logo img{ opacity:0 !important; }
-html.ld-reveal .site-header .lh__logo img{ transition:opacity .2s ease; }
+html.ld-reveal .site-header .lh__logo img{ transition:opacity .35s ease; }
 </style>
 
 <div id="site-loader" aria-hidden="true">
@@ -126,6 +126,7 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .2s ease; }
     var root = document.documentElement;
     var done = false;
 
+    /* Plays on every page load; the header logo stays hidden until the loader logo lands on it. */
     root.classList.add('ld-on');
 
     function finish() {
@@ -137,7 +138,7 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .2s ease; }
     function fadeOut() {
       loader.classList.add('loaded');
       root.classList.remove('ld-on');
-      setTimeout(finish, 250);
+      setTimeout(finish, 600);
     }
 
     function hideLoader() {
@@ -150,15 +151,18 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .2s ease; }
       var t = target && target.getBoundingClientRect();
       if (reduce || !logo || !t || !t.width || t.bottom < 0 || t.top > window.innerHeight) return fadeOut();
 
+      /* Copy of the header logo to cross-fade into during the flight. */
       var ghost = document.createElement('img');
       ghost.className = 'ld-ghost';
       ghost.alt = '';
       ghost.src = target.currentSrc || target.src;
       logo.appendChild(ghost);
-      void ghost.offsetWidth;
+      void ghost.offsetWidth; /* commit opacity:0 first so the cross-fade transitions */
 
+      /* is-leaving stops the pulse, so the logo is measured at its true size. */
       loader.classList.add('is-leaving');
 
+      /* Fly onto the header logo: same centre, and the same drawn size (both use object-fit: contain). */
       var l = logo.getBoundingClientRect();
       var ratio = target.naturalWidth && target.naturalHeight ? target.naturalWidth / target.naturalHeight : 1;
       var s = Math.min(t.width, t.height * ratio) / Math.min(l.width, l.height * ratio);
@@ -172,26 +176,13 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .2s ease; }
         root.classList.add('ld-reveal');
         root.classList.remove('ld-on');
         loader.classList.add('is-landed');
-      }, 520);
-      setTimeout(finish, 750);
+      }, 1000);
+      setTimeout(finish, 1400);
     }
 
-    /* Page ke images/scripts ka wait nahi: DOM ready hote hi chalu.
-       Header logo ko max 300ms diya hai load hone ke liye, taaki size sahi mile. */
-    function start() {
-      var target = document.querySelector('.site-header .lh__logo img');
-      if (target && !target.complete) {
-        target.addEventListener('load', hideLoader, { once: true });
-        target.addEventListener('error', hideLoader, { once: true });
-        setTimeout(hideLoader, 300);
-      } else {
-        hideLoader();
-      }
-    }
+    if (document.readyState === 'complete') hideLoader();
+    else window.addEventListener('load', hideLoader);
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-    else start();
-
-    setTimeout(hideLoader, 1200); // safety
+    setTimeout(hideLoader, 3000); // safety
   })();
 </script>
