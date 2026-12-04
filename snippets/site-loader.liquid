@@ -10,7 +10,7 @@
   background:#fef8f1;
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
-  transition:opacity .6s ease, visibility .6s ease;
+  transition:opacity .25s ease, visibility .25s ease;
 }
 #site-loader.loaded{ opacity:0; visibility:hidden; }
 
@@ -169,8 +169,7 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .35s ease; }
       var s = Math.min(t.width, t.height * ratio) / Math.min(l.width, l.height * ratio);
       var dx = t.left + t.width / 2 - (l.left + l.width / 2);
       var dy = t.top + t.height / 2 - (l.top + l.height / 2);
-      loader.querySelector('.ld-wrap').style.transform =
-        'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
+      loader.querySelector('.ld-wrap').style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
 
       /* Landed: swap to the real header logo, then clean up. */
       setTimeout(function () {
