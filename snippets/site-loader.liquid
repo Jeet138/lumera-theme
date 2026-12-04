@@ -2,6 +2,7 @@
   Site loader: shown on every page load. When the page has loaded, the centre logo
   flies into the header logo (.site-header .lh__logo img) while the rest fades out.
   Rendered at the very top of <body> in layout/theme.liquid.
+  FAST VERSION: shorter waits and quicker animations.
 {%- endcomment -%}
 <style>
 #site-loader{
@@ -9,7 +10,7 @@
   background:#fef8f1;
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
-  transition:opacity .6s ease, visibility .6s ease;
+  transition:opacity .3s ease, visibility .3s ease;
 }
 #site-loader.loaded{ opacity:0; visibility:hidden; }
 
@@ -80,25 +81,25 @@
 }
 
 /* Exit: the logo flies into the header logo while everything else fades away */
-#site-loader .ld-wrap{ transition:transform .9s cubic-bezier(.7,0,.25,1) .1s; will-change:transform; }
-#site-loader.is-leaving{ background-color:transparent; pointer-events:none; transition:background-color .7s ease .15s; }
+#site-loader .ld-wrap{ transition:transform .5s cubic-bezier(.7,0,.25,1); will-change:transform; }
+#site-loader.is-leaving{ background-color:transparent; pointer-events:none; transition:background-color .4s ease; }
 #site-loader.is-leaving .ld-ring,
 #site-loader.is-leaving .ld-spark,
 #site-loader.is-leaving .ld-brand,
 #site-loader.is-leaving .ld-sub,
-#site-loader.is-leaving .ld-line{ opacity:0; transition:opacity .3s ease; }
+#site-loader.is-leaving .ld-line{ opacity:0; transition:opacity .2s ease; }
 #site-loader.is-leaving .ld-logo{ animation:none; border-radius:0; overflow:visible; }
 #site-loader.is-leaving .ld-logo::after{ display:none; }
 /* In flight, cross-fade from the round loader image to a copy of the transparent header logo */
-#site-loader .ld-logo img{ transition:opacity .35s ease; }
+#site-loader .ld-logo img{ transition:opacity .25s ease; }
 #site-loader .ld-ghost{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; mix-blend-mode:normal; opacity:0; }
 #site-loader.is-leaving .ld-ghost{ opacity:1; }
 #site-loader.is-leaving .ld-logo img:not(.ld-ghost){ opacity:0; }
-#site-loader .ld-logo{ transition:opacity .3s ease; }
+#site-loader .ld-logo{ transition:opacity .2s ease; }
 #site-loader.is-landed .ld-logo{ opacity:0; }
 /* The header logo stays hidden until the flying logo lands on it */
 html.ld-on .site-header .lh__logo img{ opacity:0 !important; }
-html.ld-reveal .site-header .lh__logo img{ transition:opacity .35s ease; }
+html.ld-reveal .site-header .lh__logo img{ transition:opacity .25s ease; }
 </style>
 
 <div id="site-loader" aria-hidden="true">
@@ -138,7 +139,7 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .35s ease; }
     function fadeOut() {
       loader.classList.add('loaded');
       root.classList.remove('ld-on');
-      setTimeout(finish, 600);
+      setTimeout(finish, 300);
     }
 
     function hideLoader() {
@@ -176,13 +177,14 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .35s ease; }
         root.classList.add('ld-reveal');
         root.classList.remove('ld-on');
         loader.classList.add('is-landed');
-      }, 1000);
-      setTimeout(finish, 1400);
+      }, 600);
+      setTimeout(finish, 900);
     }
 
-    if (document.readyState === 'complete') hideLoader();
-    else window.addEventListener('load', hideLoader);
+    /* Start hiding as soon as the HTML is ready (no waiting for every image/app to load). */
+    if (document.readyState !== 'loading') hideLoader();
+    else document.addEventListener('DOMContentLoaded', hideLoader);
 
-    setTimeout(hideLoader, 3000); // safety
+    setTimeout(hideLoader, 1500); // safety
   })();
 </script>
