@@ -2,7 +2,7 @@
   Site loader: shown on every page load. When the page has loaded, the centre logo
   flies into the header logo (.site-header .lh__logo img) while the rest fades out.
   Rendered at the very top of <body> in layout/theme.liquid.
-  FAST VERSION: shorter waits and quicker animations.
+  FASTER VERSION: minimum waits and quick animations.
 {%- endcomment -%}
 <style>
 #site-loader{
@@ -10,7 +10,7 @@
   background:#fef8f1;
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
-  transition:opacity .3s ease, visibility .3s ease;
+  transition:opacity .2s ease, visibility .2s ease;
 }
 #site-loader.loaded{ opacity:0; visibility:hidden; }
 
@@ -81,8 +81,8 @@
 }
 
 /* Exit: the logo flies into the header logo while everything else fades away */
-#site-loader .ld-wrap{ transition:transform .5s cubic-bezier(.7,0,.25,1); will-change:transform; }
-#site-loader.is-leaving{ background-color:transparent; pointer-events:none; transition:background-color .4s ease; }
+#site-loader .ld-wrap{ transition:transform .3s cubic-bezier(.7,0,.25,1); will-change:transform; }
+#site-loader.is-leaving{ background-color:transparent; pointer-events:none; transition:background-color .25s ease; }
 #site-loader.is-leaving .ld-ring,
 #site-loader.is-leaving .ld-spark,
 #site-loader.is-leaving .ld-brand,
@@ -139,7 +139,7 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .25s ease; }
     function fadeOut() {
       loader.classList.add('loaded');
       root.classList.remove('ld-on');
-      setTimeout(finish, 300);
+      setTimeout(finish, 200);
     }
 
     function hideLoader() {
@@ -177,14 +177,14 @@ html.ld-reveal .site-header .lh__logo img{ transition:opacity .25s ease; }
         root.classList.add('ld-reveal');
         root.classList.remove('ld-on');
         loader.classList.add('is-landed');
-      }, 600);
-      setTimeout(finish, 900);
+      }, 350);
+      setTimeout(finish, 550);
     }
 
     /* Start hiding as soon as the HTML is ready (no waiting for every image/app to load). */
     if (document.readyState !== 'loading') hideLoader();
     else document.addEventListener('DOMContentLoaded', hideLoader);
 
-    setTimeout(hideLoader, 1500); // safety
+    setTimeout(hideLoader, 700); // safety
   })();
 </script>
