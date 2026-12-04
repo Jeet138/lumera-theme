@@ -420,7 +420,7 @@
   {%- endif -%}
 {% endcapture %}
 
-{%- comment -%} price (span.money => currency converter isko detect karta hai) {%- endcomment -%}
+{%- comment -%} price: money filter khud <span class=money> banata hai (Shopify currency format se), isliye alag se wrap nahi karna {%- endcomment -%}
 {% capture price %}
 <div class="product-card__price">
 
@@ -442,14 +442,10 @@
   {% assign discount_amount = base_price | times: discount_percent | divided_by: 100 %}
   {% assign sale_price = base_price | minus: discount_amount %}
 
-  <span class="product-card__sale-price">
-    <span class="money">{{ sale_price | money }}</span>
-  </span>
+  <span class="product-card__sale-price">{{ sale_price | money }}</span>
 
   {% if discount_percent > 0 %}
-    <s class="product-card__regular-price">
-      <span class="money">{{ base_price | money }}</span>
-    </s>
+    <s class="product-card__regular-price">{{ base_price | money }}</s>
 
     <span class="sale-badge">
       Save {{ discount_percent }}%
