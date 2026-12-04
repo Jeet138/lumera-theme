@@ -475,7 +475,7 @@
   <body class="template-{{ template | replace: '.', ' ' | truncatewords: 1, '' | handle }} body-theme {% if settings.productpage == 'product-2' or settings.productpage == 'product-6' or settings.productpage == 'product-7' %} product-hide-breadcrumb {% endif %}">
     {%- render 'site-loader' -%}
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    {% comment %} {%- render 'loading' -%} {% endcomment %}
+    {%- render 'loading' -%}
     {%- sections 'header-group' -%}
     <script>
       /* Set the header / announcement bar heights before the page below is drawn, so full-height
