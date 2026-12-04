@@ -16,7 +16,7 @@
     render 'icon-cart' 
   endcapture 
 -%}
-{% comment %} <script>
+<script>
   // Global variable use in theme.js
   window.routes = {
     cart_add_url: '{{ routes.cart_add_url }}',
@@ -89,7 +89,7 @@
       shippingCalcMoneyFormat: {{ shop.money_with_currency_format | json }}
     {% endif %}
   };
-</script> {% endcomment %}
+</script>
 
 <script src="{{ 'lazysizes.min.js' | asset_url }}" async="async"></script>
 {%- if template.directory == 'customers' -%}
