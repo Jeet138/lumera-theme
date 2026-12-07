@@ -12,6 +12,14 @@
     "main": {
       "type": "product-template-1",
       "blocks": {
+        "razorpay_cod_magic_checkout_affordability_block_HGedyN": {
+          "type": "shopify://apps/razorpay-cod-magic-checkout/blocks/affordability-block/c13c688d-5c45-4054-b95f-1edd63faa705",
+          "settings": {}
+        },
+        "razorpay_cod_magic_checkout_affordability_block_QpipjC": {
+          "type": "shopify://apps/razorpay-cod-magic-checkout/blocks/affordability-block/c13c688d-5c45-4054-b95f-1edd63faa705",
+          "settings": {}
+        },
         "989bce2f-7961-4267-8e6c-40ff4bb0ed64": {
           "type": "title",
           "settings": {
@@ -90,6 +98,8 @@
         }
       },
       "block_order": [
+        "razorpay_cod_magic_checkout_affordability_block_HGedyN",
+        "razorpay_cod_magic_checkout_affordability_block_QpipjC",
         "989bce2f-7961-4267-8e6c-40ff4bb0ed64",
         "judge_me_reviews_preview_badge_LwkmLf",
         "judge_me_reviews_preview_badge_DNdty4",
