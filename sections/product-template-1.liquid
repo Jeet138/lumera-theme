@@ -2108,6 +2108,279 @@
                         </script>
                       {%- endif -%}
 
+                      {%- comment -%}
+                        ===== PERSONALISATION (sab non-ring products: earrings, pendants, bracelets, necklaces etc.) =====
+                        Rings / wedding bands par pehle se Engraving hai, isliye wahan ye nahi dikhega.
+                      {%- endcomment -%}
+                      {%- unless show_ring_block -%}
+                        <div class="pers-field">
+                          <label class="pers-label">Personalisation <span class="pers-optional">Optional</span></label>
+
+                          <button type="button" id="pers-open" class="pers-btn">
+                            <span id="pers-btn-text">Add Personalisation</span>
+                            <svg
+                              width="13"
+                              height="13"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M12 20h9"></path>
+                              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                            </svg>
+                          </button>
+
+                          {%- comment -%} Khali ho to Shopify property ignore kar deta hai {%- endcomment -%}
+                          <input type="hidden" name="properties[Personalisation]" id="pers-text-input" value="">
+                          <input
+                            type="hidden"
+                            name="properties[Personalisation Font]"
+                            id="pers-font-input"
+                            value=""
+                            disabled
+                          >
+                        </div>
+
+                        <!-- Personalisation Modal -->
+                        <div class="pers-modal" id="pers-modal" aria-hidden="true">
+                          <div class="pers-modal__box" role="dialog" aria-modal="true" aria-labelledby="pers-title">
+                            <div class="pers-modal__head">
+                              <h4 id="pers-title">Add Personalisation</h4>
+                              <button type="button" id="pers-close" class="pers-modal__close" aria-label="Close">
+                                &times;
+                              </button>
+                            </div>
+
+                            <div class="pers-modal__body">
+                              <div class="pers-preview">
+                                <span class="pers-preview__tag">Preview</span>
+                                <div id="pers-preview-text" class="pers-preview__text">Your message</div>
+                              </div>
+
+                              <div class="pers-input-wrap">
+                                <input
+                                  type="text"
+                                  id="pers-text"
+                                  maxlength="30"
+                                  placeholder="Add a personal message / name / initials"
+                                  autocomplete="off"
+                                >
+                                <span id="pers-count">0/30</span>
+                              </div>
+
+                              <div class="pers-font-label">FONT</div>
+                              <div class="pers-fonts">
+                                <button type="button" class="pers-font-btn active" data-font="Script">
+                                  <span class="pers-f-script" style="font-size:20px;">Aa</span>
+                                  <small>Script</small>
+                                </button>
+                                <button type="button" class="pers-font-btn" data-font="Serif">
+                                  <span class="pers-f-serif" style="font-size:18px;">Aa</span>
+                                  <small>Serif</small>
+                                </button>
+                                <button type="button" class="pers-font-btn" data-font="Block">
+                                  <span class="pers-f-block" style="font-size:16px;">AA</span>
+                                  <small>Block</small>
+                                </button>
+                              </div>
+
+                              <button type="button" id="pers-done" class="pers-done">Done</button>
+                              <button type="button" id="pers-clear" class="pers-clear">
+                                Clear personalisation
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <style>
+                          .pers-field{ display:flex; flex-direction:column; align-items:flex-start; margin:0 0 16px; }
+                          .pers-label{ display:block; font-size:14px; margin:0 0 6px; color:#171717; }
+                          .pers-optional{ font-size:12px; color:#888; margin-left:4px; }
+                          .pers-btn{
+                            display:inline-flex; align-items:center; gap:8px;
+                            padding:8px 14px; border:0.5px solid #000; border-radius:4px;
+                            background:#fff; color:#171717; font-size:14px; cursor:pointer; max-width:260px;
+                          }
+                          .pers-btn #pers-btn-text{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+                          .pers-btn.has-value{ background:#123f3a; color:#fff; border-color:#123f3a; }
+
+                          .pers-modal{
+                            display:none; position:fixed; inset:0; z-index:100000;
+                            background:rgba(0,0,0,.5); align-items:center; justify-content:center; padding:16px;
+                          }
+                          .pers-modal.open{ display:flex; }
+                          .pers-modal__box{
+                            width:100%; max-width:440px; max-height:92vh; overflow:auto;
+                            background:#fff8f1; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.3);
+                          }
+                          .pers-modal__head{
+                            display:flex; align-items:center; justify-content:space-between;
+                            padding:18px 22px; background:#123f3a; color:#fff; border-radius:14px 14px 0 0;
+                          }
+                          .pers-modal__head h4{ margin:0; color:#fff; font-size:18px; }
+                          .pers-modal__close{ background:none; border:0; color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+                          .pers-modal__body{ padding:20px 22px 22px; }
+
+                          .pers-preview{
+                            position:relative; margin-bottom:18px; min-height:110px;
+                            display:flex; align-items:center; justify-content:center;
+                            background:linear-gradient(135deg,#f6f1ea 0%,#e6dccd 100%);
+                            border:1px solid #e2d6c4; border-radius:10px; padding:26px 16px 16px; overflow:hidden;
+                          }
+                          .pers-preview__tag{
+                            position:absolute; top:8px; left:12px; font-size:10px; letter-spacing:1px;
+                            text-transform:uppercase; color:#8a7d6a;
+                          }
+                          .pers-preview__text{
+                            font-size:30px; color:#3f4448; text-align:center; word-break:break-word; opacity:.45; line-height:1.3;
+                          }
+                          .pers-preview__text.has-text{ opacity:1; }
+
+                          .pers-input-wrap{ position:relative; margin-bottom:16px; }
+                          .pers-input-wrap input{
+                            width:100%; height:48px; padding:0 56px 0 14px;
+                            border:1px solid #123f3a; border-radius:10px; background:#fff; font-size:16px; outline:none;
+                          }
+                          .pers-input-wrap input:focus{ box-shadow:0 0 0 3px rgba(18,63,58,.15); }
+                          #pers-count{ position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:12px; color:#888; }
+
+                          .pers-font-label{ font-size:12px; letter-spacing:1px; color:#555; margin-bottom:8px; }
+                          .pers-fonts{ display:flex; gap:10px; margin-bottom:18px; }
+                          .pers-font-btn{
+                            flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+                            padding:10px 6px; border:1px solid #ddd; border-radius:10px; background:#fff; color:#111; cursor:pointer;
+                          }
+                          .pers-font-btn small{ font-size:12px; font-weight:600; }
+                          .pers-font-btn.active{ background:#123f3a; border-color:#123f3a; color:#fff; }
+
+                          .pers-done{
+                            display:block; width:100%; height:48px; border:0; border-radius:30px;
+                            background:#123f3a; color:#fff; font-size:15px; font-weight:600; cursor:pointer;
+                          }
+                          .pers-clear{ display:block; margin:14px auto 0; background:none; border:0; color:#123f3a; font-size:14px; cursor:pointer; }
+
+                          .pers-f-script{ font-family:'Brush Script MT','Segoe Script','Lucida Handwriting',cursive; }
+                          .pers-f-serif{ font-family:Georgia,'Times New Roman',serif; }
+                          .pers-f-block{ font-family:Arial,Helvetica,sans-serif; text-transform:uppercase; letter-spacing:2px; font-weight:600; }
+                        </style>
+
+                        <script>
+                          (function () {
+                            if (window.__persInit) return;
+                            window.__persInit = true;
+
+                            var modal = document.getElementById('pers-modal');
+                            var openBtn = document.getElementById('pers-open');
+                            if (!modal || !openBtn) return;
+
+                            // sticky/overflow problem se bachne ke liye modal body me
+                            document.body.appendChild(modal);
+
+                            var closeBtn = document.getElementById('pers-close');
+                            var textInput = document.getElementById('pers-text');
+                            var countEl = document.getElementById('pers-count');
+                            var doneBtn = document.getElementById('pers-done');
+                            var clearBtn = document.getElementById('pers-clear');
+                            var btnText = document.getElementById('pers-btn-text');
+                            var previewEl = document.getElementById('pers-preview-text');
+                            var fontBtns = modal.querySelectorAll('.pers-font-btn');
+                            var hidText = document.getElementById('pers-text-input');
+                            var hidFont = document.getElementById('pers-font-input');
+
+                            var currentFont = 'Script';
+                            var fonts = {
+                              Script: { family: "'Brush Script MT','Segoe Script','Lucida Handwriting',cursive", size: 38, spacing: 0, weight: 400, upper: false },
+                              Serif:  { family: "Georgia,'Times New Roman',serif", size: 30, spacing: 1, weight: 400, upper: false },
+                              Block:  { family: "Arial,Helvetica,sans-serif", size: 24, spacing: 3, weight: 600, upper: true }
+                            };
+
+                            function updatePreview() {
+                              var f = fonts[currentFont];
+                              var v = textInput.value.trim();
+                              var shown = v || 'Your message';
+                              previewEl.textContent = f.upper ? shown.toUpperCase() : shown;
+                              previewEl.style.fontFamily = f.family;
+                              previewEl.style.fontSize = f.size + 'px';
+                              previewEl.style.letterSpacing = f.spacing + 'px';
+                              previewEl.style.fontWeight = f.weight;
+                              previewEl.classList.toggle('has-text', !!v);
+                              countEl.textContent = textInput.value.length + '/30';
+                            }
+
+                            function setFont(font) {
+                              currentFont = fonts[font] ? font : 'Script';
+                              fontBtns.forEach(function (b) {
+                                b.classList.toggle('active', b.getAttribute('data-font') === currentFont);
+                              });
+                              updatePreview();
+                            }
+
+                            function openModal() {
+                              modal.classList.add('open');
+                              modal.setAttribute('aria-hidden', 'false');
+                              textInput.value = hidText.value || '';
+                              setFont(hidFont.value || currentFont);
+                              setTimeout(function () { textInput.focus(); }, 50);
+                            }
+
+                            function closeModal() {
+                              modal.classList.remove('open');
+                              modal.setAttribute('aria-hidden', 'true');
+                            }
+
+                            function clearAll() {
+                              hidText.value = '';
+                              hidFont.value = '';
+                              hidFont.disabled = true;
+                              textInput.value = '';
+                              btnText.textContent = 'Add Personalisation';
+                              openBtn.classList.remove('has-value');
+                              updatePreview();
+                            }
+
+                            function save() {
+                              var v = textInput.value.trim();
+                              if (v) {
+                                hidText.value = v;
+                                hidFont.value = currentFont;
+                                hidFont.disabled = false;
+                                btnText.textContent = '"' + v + '"';
+                                openBtn.classList.add('has-value');
+                              } else {
+                                clearAll();
+                              }
+                              closeModal();
+                            }
+
+                            openBtn.addEventListener('click', openModal);
+                            closeBtn.addEventListener('click', closeModal);
+                            doneBtn.addEventListener('click', save);
+                            clearBtn.addEventListener('click', function () { clearAll(); closeModal(); });
+                            textInput.addEventListener('input', updatePreview);
+
+                            // Enter dabane par product form submit na ho
+                            textInput.addEventListener('keydown', function (e) {
+                              if (e.key === 'Enter') { e.preventDefault(); save(); }
+                            });
+
+                            fontBtns.forEach(function (b) {
+                              b.addEventListener('click', function () { setFont(b.getAttribute('data-font')); });
+                            });
+
+                            modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+                            document.addEventListener('keydown', function (e) {
+                              if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+                            });
+
+                            updatePreview();
+                          })();
+                        </script>
+                      {%- endunless -%}
+
                       <script>
                         document.addEventListener('DOMContentLoaded', function () {
                           function updateOptionDisplayValues() {
@@ -4651,15 +4924,3 @@
 
   }
 </style>
-{% comment %}
-  This file has been rewritten to preserve the original behavior.
-
-  ---
-  Changes:
-  - from: '{% capture "form_class" %}'
-    to: "{% capture form_class %}"
-    position: 41403..41427
-  - from: '{% capture "form_id" %}'
-    to: "{% capture form_id %}"
-    position: 41648..41669
-{% endcomment %}
