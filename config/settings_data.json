@@ -2614,28 +2614,6 @@
           "widget_type": "review-widget"
         }
       },
-      "15683396631634586217": {
-        "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
-        "disabled": false,
-        "settings": {
-          "greeting_message": "Hi 👋 Welcome to Lumera Fine Jewellery!\n\nHow can we help you today? 💎\n\n• Find my perfect ring\n• Diamond & jewellery questions\n• Ring size help\n• Order & delivery\n• Custom jewellery\n• Talk to an expert",
-          "show_featured_products": true,
-          "featured_products": [],
-          "background_color": "#ffffff",
-          "font_color": "#000000",
-          "agent_invert_activator_colors": false,
-          "button_color": "#000000",
-          "button_icon": "team",
-          "button_text": "live_chat",
-          "button_horizontal_position": "bottom_right",
-          "button_vertical_position": "lowest",
-          "agent_inherit_fonts": true,
-          "agent_font": "system_ui_n4",
-          "agent_font_size": 14,
-          "agent_activator_font_size": 14,
-          "agent_border_radius": 0
-        }
-      },
       "776302416715791028": {
         "type": "shopify://apps/bucks/blocks/app-embed/4f0a9b06-9da4-4a49-b378-2de9d23a3af3",
         "disabled": false,
@@ -2650,6 +2628,29 @@
         "type": "shopify://apps/tidio-live-chat-chatbots/blocks/app-embed/1002274d-fb18-4939-98f6-5f05a8deeadc",
         "disabled": false,
         "settings": {}
+      },
+      "15683396631634586217": {
+        "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
+        "disabled": true,
+        "settings": {
+          "greeting_message": "Hi 👋 Welcome to Lumera Fine Jewellery!\n\nHow can we help you today? 💎\n\n• Find my perfect ring\n• Diamond & jewellery questions\n• Ring size help\n• Order & delivery\n• Custom jewellery\n• Talk to an expert",
+          "show_featured_products": true,
+          "featured_products": [],
+          "background_color": "#ffffff",
+          "font_color": "#000000",
+          "agent_invert_activator_colors": false,
+          "button_color": "#000000",
+          "launcher_style": "button",
+          "button_icon": "team",
+          "button_text": "live_chat",
+          "button_horizontal_position": "bottom_right",
+          "button_vertical_position": "lowest",
+          "agent_inherit_fonts": true,
+          "agent_font": "system_ui_n4",
+          "agent_font_size": 14,
+          "agent_activator_font_size": 14,
+          "agent_border_radius": 0
+        }
       }
     }
   },
