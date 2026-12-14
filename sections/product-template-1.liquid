@@ -76,7 +76,7 @@
     {%- endif -%}
   {%- endfor -%}
   {%- assign is_approved = false -%}
-  {%- if customer and customer.tags contains 'premium-approved' -%}
+  {%- if customer -%}
     {%- assign is_approved = true -%}
   {%- endif -%}
 
