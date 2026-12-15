@@ -1,19 +1,24 @@
 {%- comment -%}
-  snippets/christmas-slider-effect.liquid  (v3 - realistic)
+  snippets/christmas-slider-effect.liquid  (v4 - cap always on top of the logo)
 
-  Use (default, sab kuch built-in realistic illustration):
+  Use (default, everything built-in):
     {% render 'christmas-slider-effect' %}
 
-  Apni real PNG images use karni ho to (Assets me upload karke file name do, ya full URL):
+  To use your own PNG images (upload to Assets and pass the file name, or a full URL):
     {% render 'christmas-slider-effect', sleigh_img: 'xmas-sleigh.png', gift_img: 'xmas-gift.png', cap_img: 'xmas-cap.png' %}
-    - sleigh_img : Santa+rath+reindeer ki PNG, RIGHT ki taraf muh karke (right wale ke liye apne aap flip hoti hai)
-    - gift_img   : gift packet ki PNG (transparent background)
-    - cap_img    : Santa cap ki PNG (transparent background)
-    Koi bhi ek ya sab de sakte ho. (sleigh_img dene par Santa rath se girta nahi, baaki sab same chalta hai)
+    - sleigh_img : PNG of Santa + sleigh + reindeer, facing RIGHT (it is flipped automatically for the right-side sleigh)
+    - gift_img   : PNG of the gift box (transparent background)
+    - cap_img    : PNG of the Santa cap (transparent background)
+    You can pass any one of them or all of them.
 
-  Story (~6 sec): dono side se rath aate hain -> TAKKAR -> Santa uchhal ke girte hain
-                  -> real gift packet nikalta hai -> gift khulta hai -> cap logo ke D par set hoti hai
-  Test ke liye URL ke end me ?xmas=1 lagao (warna animation ek session me 1 hi baar chalta hai).
+  Story (~6 sec): sleighs arrive from both sides -> CRASH -> Santas bounce off and fall
+                  -> a gift pops out -> the gift opens -> the cap flies onto the top of the logo
+
+  To test, add ?xmas=1 to the end of the URL (otherwise it plays once per session).
+
+  Optional settings (put in a <script> BEFORE this snippet):
+    window.XMAS_LOGO_SELECTOR = '.your-logo-class img';  // force a specific logo element
+    window.XMAS_CAP_POS = 0.5;                           // 0 = left edge of logo, 1 = right edge, 0.5 = center
 {%- endcomment -%}
 
 {%- if sleigh_img != blank -%}
@@ -171,9 +176,9 @@
   .xmas-fx .gift-lid{ transform-box:fill-box; transform-origin:center; }
   .xmas-fx .confetti{ position:absolute; left:50%; bottom:calc(6% + var(--G) * .8); width:8px; height:12px; border-radius:2px; z-index:6; }
 
-  /* ---------- Santa cap (logo ke D ke upar) ---------- */
+  /* ---------- Santa cap (sits on top of the logo) ---------- */
   .xmas-cap{
-    --capw:clamp(44px,5vw,72px);
+    --capw:clamp(34px,4vw,60px);
     position:absolute; z-index:5; pointer-events:none;
     width:var(--capw); left:0; top:0;
     transform-origin:50% 90%; transform:rotate(10deg);
@@ -274,28 +279,57 @@
   function later(fn, ms) { return setTimeout(fn, ms); }
   function T(x) { return 'translateX(' + x + 'px)'; }
 
-  /* ============ LOGO dhundna ============
-     Agar cap logo par na baithe to apne logo ka selector yahan set karo:
-       window.XMAS_LOGO_SELECTOR = '.apna-logo-class';
-     Cap logo ke kis hisse par baithe (0 = left, 1 = right; default 0.44 = "D" of DIAMOND):
-       window.XMAS_CAP_POS = 0.44;                                                      */
+  /* ============ Finding the LOGO ============
+     The logo is the element closest to the horizontal center of the page,
+     inside the header, ignoring the announcement bar, cart, search, flag icons etc.
+     If the cap still lands in the wrong place, set your own selector:
+       window.XMAS_LOGO_SELECTOR = '.your-logo-class img';
+     Where the cap sits across the logo (0 = left, 0.5 = center, 1 = right):
+       window.XMAS_CAP_POS = 0.5;                                                    */
   function okEl(el) {
     if (!el || root.contains(el)) return false;
     var r = el.getBoundingClientRect();
-    return r.width > 40 && r.height > 12 && (r.top + window.scrollY) < 450 && r.bottom > 0;
+    return r.width > 20 && r.height > 12 && (r.top + window.scrollY) < 450 && r.bottom > 0;
   }
+
   function findLogo() {
-    var sels = [window.XMAS_LOGO_SELECTOR, '.header__heading-logo', '.header__logo', '.site-header__logo',
-      '.logo-image', '.header-logo', '[class*="logo" i] img', '[class*="logo" i] a', '[class*="logo" i]',
-      'header a[href="/"]', 'header a[href="/en-us"]', 'header img'];
-    for (var i = 0; i < sels.length; i++) {
-      if (!sels[i]) continue;
-      var list = document.querySelectorAll(sels[i]);
-      for (var j = 0; j < list.length; j++) if (okEl(list[j])) return list[j];
+    if (window.XMAS_LOGO_SELECTOR) {
+      var m = document.querySelector(window.XMAS_LOGO_SELECTOR);
+      if (okEl(m)) return m;
     }
-    return null;
+    var list = document.querySelectorAll(
+      'header img, header svg, header a[class*="logo" i], [class*="logo" i] img, [class*="logo" i] svg, img[class*="logo" i], img[alt*="logo" i]'
+    );
+    var best = null, bestScore = 1e9;
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (root.contains(el)) continue;
+      /* skip announcement bar, ticker, cart, search, currency/flag, wishlist, buttons */
+      if (el.closest('[class*="announcement" i],[class*="marquee" i],[class*="topbar" i],[class*="top-bar" i],[class*="ticker" i],[class*="cart" i],[class*="search" i],[class*="currency" i],[class*="wishlist" i],[class*="flag" i],button')) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 36 || r.width > 420 || r.height < 15 || r.height > 200) continue;
+      if ((r.top + window.scrollY) > 300 || r.bottom <= 0) continue;
+      var score = Math.abs((r.left + r.width / 2) - window.innerWidth / 2);
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    return best || (function () {
+      /* fallback: simple generic search */
+      var sels = ['.header__heading-logo', '.header__logo', '.site-header__logo', '.logo-image', '.header-logo', 'header a[href="/"] img'];
+      for (var k = 0; k < sels.length; k++) {
+        var f = document.querySelectorAll(sels[k]);
+        for (var j = 0; j < f.length; j++) if (okEl(f[j])) return f[j];
+      }
+      return null;
+    })();
   }
-  function capPos() { return typeof window.XMAS_CAP_POS === 'number' ? window.XMAS_CAP_POS : 0.44; }
+
+  function capPos() { return typeof window.XMAS_CAP_POS === 'number' ? window.XMAS_CAP_POS : 0.5; }
+
+  /* Size the cap relative to the logo so it never looks too big or too small */
+  function sizeCap(cap, el) {
+    var lw = el.getBoundingClientRect().width;
+    cap.style.width = Math.max(34, Math.min(lw * 1.1, 72)) + 'px';
+  }
 
   function placeCap(el, pop) {
     if (!el) return;
@@ -304,10 +338,12 @@
     while (host && getComputedStyle(host).display === 'inline') host = host.parentElement;
     if (!host || host.querySelector('.xmas-cap')) return;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.style.overflow = 'visible'; /* so the cap above the logo is not clipped */
     var cap = document.createElement('span');
     cap.className = 'xmas-cap' + (pop ? ' xmas-cap--pop' : '');
     cap.innerHTML = CAP_HTML;
     host.appendChild(cap);
+    sizeCap(cap, el);
     var w = cap.offsetWidth, r = el.getBoundingClientRect(), hr = host.getBoundingClientRect();
     var left = (r.left - hr.left) + r.width * capPos() - w * 0.5;
     var top = (r.top - hr.top) - w * 0.7;
@@ -332,7 +368,7 @@
     }
   }
 
-  /* Cap gift ke andar se nikalke logo ke D tak udti hai */
+  /* The cap flies out of the gift and lands on top of the logo */
   function flyCap(el) {
     var r = el.getBoundingClientRect();
     if (r.bottom < 0 || r.top > window.innerHeight) { placeCap(el, true); return; }
@@ -341,6 +377,7 @@
     fly.className = 'xmas-cap xmas-cap--fly';
     fly.innerHTML = CAP_HTML;
     document.body.appendChild(fly);
+    sizeCap(fly, el);
     var w = fly.offsetWidth;
     var sx = g.left + g.width / 2 - w / 2, sy = g.top - w * 0.2;
     var ex = r.left + r.width * capPos() - w * 0.5, ey = r.top - w * 0.7;
@@ -355,7 +392,7 @@
     anim.onfinish = function () { fly.remove(); placeCap(el, true); };
   }
 
-  /* Sirf screen par dikhne wala slider ka hissa use karo (niche ka hissa fold ke neeche hota hai) */
+  /* Use only the visible part of the slider (the lower part is below the fold) */
   function fit() {
     var wrap = root.parentElement, r = wrap.getBoundingClientRect();
     var top = Math.max(0, -r.top), bottom = Math.min(r.height, window.innerHeight - r.top);
@@ -412,7 +449,7 @@
     sR.style.transform = T(stR);
     root.classList.add('is-play');
 
-    /* 1. Rath daudte hue aate hain */
+    /* 1. Sleighs race in from both sides */
     var ease = 'cubic-bezier(.3,.3,.8,.85)';
     A(sL, [{ transform: T(stL) }, { transform: T(hitL) }], { duration: 1700, easing: ease });
     A(sR, [{ transform: T(stR) }, { transform: T(hitR) }], { duration: 1700, easing: ease });
@@ -420,7 +457,7 @@
       A(b, [{ transform: 'translateY(0)' }, { transform: 'translateY(-5px)' }], { duration: 140, iterations: 12, direction: 'alternate' });
     });
 
-    /* Santa ko rath se bahar uchhalna */
+    /* Throw Santa out of the sleigh */
     function launch(sl, side) {
       var sn = $('.sn', sl);
       if (!sn) return;
@@ -444,7 +481,7 @@
         { transform: base }
       ], { duration: 1100 });
 
-      /* zameen par girne ke baad: squash + chakkar (stars) */
+      /* after landing: squash + dizzy stars */
       later(function () {
         A(sn, [{ transform: base + ' scale(1.15,.8)' }, { transform: base + ' scale(1,1)' }], { duration: 260, easing: 'ease-out' });
         var inner = $('.sn-in', sn);
@@ -455,7 +492,7 @@
         sn.appendChild(st);
       }, 1100);
 
-      /* uthke bhaag jate hain */
+      /* get up and run away */
       later(function () {
         var st = $('.stars', sn); if (st) st.remove();
         var ex = side === 'l' ? (W - landL + 20) : (-(landL + sw + 20));
@@ -467,7 +504,7 @@
       }, 2200);
     }
 
-    /* 2. TAKKAR */
+    /* 2. CRASH */
     later(function () {
       launch(sL, 'l');
       launch(sR, 'r');
@@ -488,14 +525,14 @@
       ], { duration: 500 });
       sparks();
 
-      /* rath peeche uchhalte hain aur tilt hote hain */
+      /* sleighs bounce back and tilt */
       A(sL, [{ transform: T(hitL) }, { transform: T(hitL - 50), offset: .4 }, { transform: T(hitL - 26) }], { duration: 650, easing: 'ease-out' });
       A(sR, [{ transform: T(hitR) }, { transform: T(hitR + 50), offset: .4 }, { transform: T(hitR + 26) }], { duration: 650, easing: 'ease-out' });
       A(bobL, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-10deg)', offset: .3 }, { transform: 'rotate(4deg)', offset: .6 }, { transform: 'rotate(0deg)' }], { duration: 750, easing: 'ease-out' });
       A(bobR, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(10deg)', offset: .3 }, { transform: 'rotate(-4deg)', offset: .6 }, { transform: 'rotate(0deg)' }], { duration: 750, easing: 'ease-out' });
     }, 1700);
 
-    /* 3. Gift takkar se nikalta hai */
+    /* 3. The gift pops out of the collision */
     later(function () {
       var up = Math.min(H * .55, H * .94 - 20);
       A(gift, [
@@ -509,7 +546,7 @@
       ], { duration: 1500 });
     }, 1800);
 
-    /* rath wapas chale jate hain */
+    /* sleighs leave */
     later(function () {
       A(sL, [{ transform: T(hitL - 26) }, { transform: T(stL) }], { duration: 1400, easing: 'cubic-bezier(.5,0,.9,.6)' });
       A(sR, [{ transform: T(hitR + 26) }, { transform: T(stR) }], { duration: 1400, easing: 'cubic-bezier(.5,0,.9,.6)' });
@@ -518,7 +555,7 @@
       });
     }, 3000);
 
-    /* 4. Gift hilta hai -> khulta hai -> cap nikalti hai */
+    /* 4. Gift shakes -> opens -> cap flies out to the logo */
     later(function () {
       A(gift.firstElementChild, [
         { transform: 'rotate(0)' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(9deg)' },
