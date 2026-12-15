@@ -1,83 +1,145 @@
 {%- comment -%}
-  snippets/christmas-slider-effect.liquid  (v2)
-  Use: slideshow-1.liquid me  {% render 'christmas-slider-effect' %}
+  snippets/christmas-slider-effect.liquid  (v3 - realistic)
 
-  Story (~6 sec, screen ke bottom me):
-   1. Dono side se Santa apne rath (sleigh + reindeer) me daudte aate hain
-   2. Beech me TAKKAR (CRASH!) - screen hilti hai, sparks udte hain
-   3. Dono Santa rath se uchhal ke niche girte hain (chakkar aa jate hain)
-   4. Takkar se gift nikalta hai, uchhalta hai aur zameen par girta hai
-   5. Gift khulta hai (confetti) aur usme se Santa cap udke logo ke upar set ho jati hai
+  Use (default, sab kuch built-in realistic illustration):
+    {% render 'christmas-slider-effect' %}
 
+  Apni real PNG images use karni ho to (Assets me upload karke file name do, ya full URL):
+    {% render 'christmas-slider-effect', sleigh_img: 'xmas-sleigh.png', gift_img: 'xmas-gift.png', cap_img: 'xmas-cap.png' %}
+    - sleigh_img : Santa+rath+reindeer ki PNG, RIGHT ki taraf muh karke (right wale ke liye apne aap flip hoti hai)
+    - gift_img   : gift packet ki PNG (transparent background)
+    - cap_img    : Santa cap ki PNG (transparent background)
+    Koi bhi ek ya sab de sakte ho. (sleigh_img dene par Santa rath se girta nahi, baaki sab same chalta hai)
+
+  Story (~6 sec): dono side se rath aate hain -> TAKKAR -> Santa uchhal ke girte hain
+                  -> real gift packet nikalta hai -> gift khulta hai -> cap logo ke D par set hoti hai
   Test ke liye URL ke end me ?xmas=1 lagao (warna animation ek session me 1 hi baar chalta hai).
 {%- endcomment -%}
 
+{%- if sleigh_img != blank -%}
+  {%- if sleigh_img contains '//' -%}{%- assign sleigh_src = sleigh_img -%}{%- else -%}{%- assign sleigh_src = sleigh_img | asset_url -%}{%- endif -%}
+{%- endif -%}
+{%- if gift_img != blank -%}
+  {%- if gift_img contains '//' -%}{%- assign gift_src = gift_img -%}{%- else -%}{%- assign gift_src = gift_img | asset_url -%}{%- endif -%}
+{%- endif -%}
+{%- if cap_img != blank -%}
+  {%- if cap_img contains '//' -%}{%- assign cap_src = cap_img -%}{%- else -%}{%- assign cap_src = cap_img | asset_url -%}{%- endif -%}
+{%- endif -%}
+
 {%- capture santa_svg -%}
-<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M20 108 Q50 78 80 108 L80 112 L20 112 Z" fill="#d62828"/>
-  <circle cx="50" cy="62" r="24" fill="#f7c9a4"/>
-  <circle cx="36" cy="70" r="4.5" fill="#f08a8a" opacity=".55"/>
-  <circle cx="64" cy="70" r="4.5" fill="#f08a8a" opacity=".55"/>
-  <path d="M25 62 Q50 124 75 62 Q50 80 25 62 Z" fill="#fff"/>
-  <path d="M36 73 Q43 66 50 72 Q57 66 64 73 Q57 79 50 75 Q43 79 36 73 Z" fill="#fff" stroke="#e4e4e4" stroke-width="1"/>
-  <circle cx="41" cy="60" r="2.8" fill="#1b1b1b"/>
-  <circle cx="59" cy="60" r="2.8" fill="#1b1b1b"/>
-  <path d="M34 52 L46 57 M66 52 L54 57" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="50" cy="67" r="4.8" fill="#e9967a"/>
-  <path d="M19 44 C20 12 54 -2 80 14 C70 15 64 24 64 44 Z" fill="#d62828"/>
-  <rect x="15" y="38" width="70" height="14" rx="7" fill="#fff"/>
-  <circle cx="82" cy="14" r="8.5" fill="#fff"/>
+<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M18 110 C14 84 28 64 50 64 C72 64 86 84 82 110Z" fill="url(#xmRed)"/>
+  <rect x="45" y="66" width="10" height="44" fill="url(#xmFur)"/>
+  <circle cx="50" cy="82" r="2" fill="#222"/><circle cx="50" cy="94" r="2" fill="#222"/>
+  <path d="M24 84 C8 76 6 58 14 48" stroke="#c1121f" stroke-width="15" stroke-linecap="round" fill="none"/>
+  <circle cx="13" cy="46" r="8" fill="url(#xmFur)"/>
+  <path d="M78 86 C90 88 96 94 95 102" stroke="#c1121f" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <circle cx="95" cy="102" r="7" fill="url(#xmFur)"/>
+  <circle cx="50" cy="40" r="17" fill="url(#xmSkin)"/>
+  <circle cx="38" cy="46" r="4" fill="#f08a8a" opacity=".5"/><circle cx="62" cy="46" r="4" fill="#f08a8a" opacity=".5"/>
+  <path d="M30 42 C26 68 40 82 50 82 C60 82 74 68 70 42 C64 54 58 57 50 57 C42 57 36 54 30 42Z" fill="url(#xmFur)" stroke="#d3dae0" stroke-width=".8"/>
+  <path d="M38 66 C42 72 46 74 48 78 M62 66 C58 72 54 74 52 78 M50 62 L50 76" stroke="#cfd6dc" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <path d="M37 50 C41 43 47 47 50 51 C53 47 59 43 63 50 C59 57 53 54 50 54 C47 54 41 57 37 50Z" fill="#fff" stroke="#dfe5ea" stroke-width=".8"/>
+  <circle cx="50" cy="47" r="5" fill="#e8947a"/>
+  <ellipse cx="43" cy="39" rx="2.2" ry="2.7" fill="#1b1b1b"/><ellipse cx="57" cy="39" rx="2.2" ry="2.7" fill="#1b1b1b"/>
+  <circle cx="43.7" cy="38" r=".8" fill="#fff"/><circle cx="57.7" cy="38" r=".8" fill="#fff"/>
+  <path d="M37 33 Q43 30 47 33 M53 33 Q57 30 63 33" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M31 27 C30 5 54 -6 75 10 C67 10 63 18 66 27Z" fill="url(#xmRed)"/>
+  <path d="M40 8 C48 2 60 3 68 9 C58 8 50 12 46 20Z" fill="#ff6a70" opacity=".3"/>
+  <rect x="28" y="22" width="46" height="12" rx="6" fill="url(#xmFur)" stroke="#d3dae0" stroke-width=".8"/>
+  <circle cx="76" cy="12" r="7.5" fill="url(#xmPom)"/>
 </svg>
 {%- endcapture -%}
 
+{%- capture deer -%}
+<g class="xm-deer">
+  <g class="xm-leg b"><path d="M62 52 L72 68 L70 86" stroke="#4a2c16" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <g class="xm-leg"><path d="M16 50 L9 68 L13 86" stroke="#4a2c16" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <path d="M6 38 C6 26 22 22 42 24 C58 25 70 28 74 36 C76 46 68 56 50 57 C28 58 8 52 6 38Z" fill="url(#xmBrown)"/>
+  <ellipse cx="44" cy="53" rx="22" ry="5" fill="#e6cfae" opacity=".55"/>
+  <g class="xm-leg"><path d="M58 56 L66 72 L63 86" stroke="#7a4a23" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <g class="xm-leg b"><path d="M22 54 L17 72 L22 86" stroke="#7a4a23" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <path d="M8 34 C0 31 -3 38 4 43" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M62 30 C70 18 78 10 86 6 L98 14 C92 24 84 34 76 44Z" fill="url(#xmBrown)"/>
+  <ellipse cx="66" cy="44" rx="9" ry="8" fill="#f0e2cf" opacity=".85"/>
+  <path d="M66 34 C70 44 74 47 79 46" stroke="#b01a1a" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="77" cy="47" r="3.5" fill="url(#xmGold)"/>
+  <ellipse cx="98" cy="12" rx="13" ry="8" transform="rotate(22 98 12)" fill="url(#xmBrown)"/>
+  <ellipse cx="110" cy="19" rx="6" ry="5" fill="#6b4222"/>
+  <circle class="xm-nose" cx="114" cy="20" r="3.4" fill="#2b1a10"/>
+  <circle cx="100" cy="10" r="1.9" fill="#111"/><circle cx="100.6" cy="9.3" r=".7" fill="#fff"/>
+  <ellipse cx="90" cy="3" rx="3.5" ry="7" transform="rotate(-30 90 3)" fill="#6b4222"/>
+  <path d="M94 1 C90 -9 94 -19 102 -23 M96 -6 L88 -12 M99 -12 L108 -12 M102 -20 L108 -27 M101 2 C101 -8 107 -14 115 -16" stroke="#c4a77c" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+</g>
+{%- endcapture -%}
+
 {%- capture sleigh_back -%}
-<svg class="sl-back" viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M10 110 L150 110 Q168 110 164 94" stroke="#f4c95d" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M48 94 L48 110 M122 94 L122 110" stroke="#f4c95d" stroke-width="4" stroke-linecap="round"/>
-  <path d="M22 58 Q6 54 8 36" stroke="#f4c95d" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M26 58 L142 58 L142 82 L26 82 Z" fill="#4a0707"/>
-  <g transform="translate(-10,0)">
-    <path d="M150 68 Q175 62 198 70" stroke="#f4c95d" stroke-width="3" fill="none"/>
-    <g stroke="#6b4423" stroke-width="7" stroke-linecap="round">
-      <line x1="196" y1="80" x2="190" y2="108"/><line x1="208" y1="82" x2="214" y2="108"/>
-      <line x1="228" y1="82" x2="222" y2="108"/><line x1="240" y1="80" x2="250" y2="106"/>
-    </g>
-    <ellipse cx="218" cy="70" rx="30" ry="16" fill="#8b5a2b"/>
-    <path d="M238 62 L250 42 L262 48 L248 72 Z" fill="#8b5a2b"/>
-    <ellipse cx="258" cy="40" rx="12" ry="10" fill="#8b5a2b"/>
-    <path d="M254 31 L250 14 M251 20 L243 16 M261 30 L267 13 M266 19 L273 15" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round" fill="none"/>
-    <circle cx="257" cy="37" r="2.2" fill="#111"/>
-    <circle cx="268" cy="43" r="5" fill="#ff2b2b"/>
-  </g>
+<svg class="sl-back" viewBox="0 0 384 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="190" cy="148" rx="170" ry="6" fill="#000" opacity=".18"/>
+  <path d="M8 136 C60 144 150 144 214 132 C232 128 236 114 222 108" stroke="url(#xmGold)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M70 116 L72 138 M150 116 L150 140" stroke="#d9a93a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M206 82 C230 72 250 70 274 80 M300 78 C318 74 334 72 352 78" stroke="url(#xmGold)" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/>
+  <g class="xm-ru" transform="translate(262,40)">{{ deer }}</g>
+  <g transform="translate(196,50)">{{ deer }}</g>
+  <path d="M26 62 L200 62 L200 92 L26 92Z" fill="#43090f"/>
+  <path d="M30 68 C20 52 30 34 52 34 C74 34 88 50 82 68Z" fill="url(#xmBurlap)"/>
+  <path d="M44 37 C48 30 58 30 62 37" stroke="#6b3d1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="50" y="24" width="15" height="13" rx="1.5" fill="#2a9d8f"/><rect x="55" y="24" width="4" height="13" fill="#f4c95d"/>
+  <rect x="68" y="30" width="12" height="10" rx="1.5" fill="#3a6ea5" transform="rotate(10 74 35)"/>
 </svg>
 {%- endcapture -%}
 
 {%- capture sleigh_front -%}
-<svg class="sl-front" viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M22 56 L146 56 Q150 90 122 94 L40 94 Q24 90 22 56 Z" fill="#9d0208"/>
-  <path d="M34 72 Q84 82 134 72" stroke="#f4c95d" stroke-width="2" fill="none" opacity=".7"/>
-  <rect x="20" y="52" width="128" height="9" rx="4.5" fill="#f4c95d"/>
+<svg class="sl-front" viewBox="0 0 384 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M22 70 C20 60 30 54 44 54 L190 56 C204 56 212 64 208 78 C204 100 184 116 150 118 L60 118 C36 116 24 98 22 70Z" fill="url(#xmRed)"/>
+  <path d="M30 62 C60 56 150 58 200 62" stroke="#fff" stroke-width="3" opacity=".14" fill="none"/>
+  <path d="M52 88 C66 74 84 74 98 88 C112 102 130 102 144 88 C158 74 176 76 190 88" stroke="url(#xmGold)" stroke-width="2.6" fill="none"/>
+  <circle cx="98" cy="88" r="2.6" fill="#f4c95d"/><circle cx="144" cy="88" r="2.6" fill="#f4c95d"/>
+  <path d="M24 62 C32 54 50 54 70 55 L190 57 C204 57 210 62 211 70" stroke="url(#xmGold)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M23 72 C6 68 0 48 12 36 C20 28 32 32 30 42" stroke="url(#xmGold)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M209 68 C226 64 232 76 224 86" stroke="url(#xmGold)" stroke-width="5" fill="none" stroke-linecap="round"/>
 </svg>
 {%- endcapture -%}
+
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="xmRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0434a"/><stop offset=".5" stop-color="#c1121f"/><stop offset="1" stop-color="#7e0b14"/></linearGradient>
+    <linearGradient id="xmRedL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a60"/><stop offset="1" stop-color="#d62030"/></linearGradient>
+    <linearGradient id="xmGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#f4c95d"/><stop offset="1" stop-color="#b0801f"/></linearGradient>
+    <linearGradient id="xmFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe6ec"/></linearGradient>
+    <linearGradient id="xmBrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b17b45"/><stop offset="1" stop-color="#6b4222"/></linearGradient>
+    <linearGradient id="xmBurlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c39560"/><stop offset="1" stop-color="#8a5f33"/></linearGradient>
+    <linearGradient id="xmSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0c4"/><stop offset="1" stop-color="#f0b48f"/></linearGradient>
+    <radialGradient id="xmPom" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d6dee5"/></radialGradient>
+  </defs>
+</svg>
 
 <style>
   .xmas-fx{
     position:absolute; left:0; right:0; top:0; height:100%;
     overflow:hidden; pointer-events:none; z-index:9; visibility:hidden;
-    --W:clamp(150px,21vw,290px);   /* sleigh width */
-    --G:clamp(54px,6.5vw,90px);    /* gift width */
+    --W:clamp(190px,26vw,380px);   /* sleigh width */
+    --G:clamp(60px,7.5vw,110px);   /* gift width */
   }
   .xmas-fx.is-play{ visibility:visible; }
 
   /* ---------- Sleigh ---------- */
-  .xmas-fx .sl{ position:absolute; left:0; bottom:6%; width:var(--W); filter:drop-shadow(0 8px 6px rgba(0,0,0,.35)); }
+  .xmas-fx .sl{ position:absolute; left:0; bottom:6%; width:var(--W); filter:drop-shadow(0 8px 6px rgba(0,0,0,.3)); }
   .xmas-fx .sl-bob{ transform-origin:50% 100%; }
-  .xmas-fx .sl-flip{ position:relative; width:100%; aspect-ratio:260/120; }
+  .xmas-fx .sl-flip{ position:relative; width:100%; aspect-ratio:384/160; }
+  .xmas-fx--img .sl-flip{ aspect-ratio:auto; }
   .xmas-fx .sl--r .sl-flip{ transform:scaleX(-1); }
   .xmas-fx .sl-back, .xmas-fx .sl-front{ position:absolute; left:0; top:0; width:100%; height:100%; display:block; }
+  .xmas-fx .sl-img{ display:block; width:100%; height:auto; }
+
+  /* reindeer gallop */
+  .xmas-fx .xm-leg{ transform-box:fill-box; transform-origin:50% 0; animation:xmLeg .26s ease-in-out infinite alternate; }
+  .xmas-fx .xm-leg.b{ animation-direction:alternate-reverse; }
+  .xmas-fx .xm-ru .xm-nose{ fill:#ff2d2d; filter:drop-shadow(0 0 3px #ff2d2d); }
+  @keyframes xmLeg{ from{ transform:rotate(-20deg); } to{ transform:rotate(20deg); } }
 
   /* ---------- Santa ---------- */
-  .xmas-fx .sn{ position:absolute; left:20.8%; top:6.5%; width:21.2%; z-index:2; }
+  .xmas-fx .sn{ position:absolute; left:27.1%; top:1.9%; width:18.75%; z-index:2; }
   .xmas-fx .sl-front{ z-index:3; }
   .xmas-fx .sn-in{ transform-origin:50% 100%; }
   .xmas-fx .sn-in svg{ display:block; width:100%; height:auto; }
@@ -90,7 +152,7 @@
 
   /* ---------- Crash FX ---------- */
   .xmas-fx .crash{
-    position:absolute; left:50%; bottom:calc(6% + var(--W) * .4); z-index:6; opacity:0;
+    position:absolute; left:50%; bottom:calc(6% + var(--W) * .42); z-index:6; opacity:0;
     padding:clamp(22px,3.4vw,46px) clamp(26px,4.4vw,62px);
     background:#ffd60a; color:#d00000;
     font:900 clamp(18px,3vw,38px)/1 Impact,"Arial Black",sans-serif; letter-spacing:2px; white-space:nowrap;
@@ -105,60 +167,82 @@
 
   /* ---------- Gift ---------- */
   .xmas-fx .gift{ position:absolute; left:50%; bottom:6%; width:var(--G); opacity:0; z-index:3; transform:translate(-50%,0); }
-  .xmas-fx .gift svg{ display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+  .xmas-fx .gift > svg, .xmas-fx .gift > img{ display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
   .xmas-fx .gift-lid{ transform-box:fill-box; transform-origin:center; }
   .xmas-fx .confetti{ position:absolute; left:50%; bottom:calc(6% + var(--G) * .8); width:8px; height:12px; border-radius:2px; z-index:6; }
 
-  /* ---------- Santa cap (logo ke upar) ---------- */
+  /* ---------- Santa cap (logo ke D ke upar) ---------- */
   .xmas-cap{
-    --capw:clamp(40px,4.4vw,64px);
+    --capw:clamp(44px,5vw,72px);
     position:absolute; z-index:5; pointer-events:none;
-    width:var(--capw); left:-14px; top:calc(var(--capw) * -.55);
-    transform-origin:50% 100%; transform:rotate(-14deg);
+    width:var(--capw); left:0; top:0;
+    transform-origin:50% 90%; transform:rotate(10deg);
     filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));
   }
-  .xmas-cap svg{ display:block; width:100%; height:auto; }
+  .xmas-cap svg, .xmas-cap img{ display:block; width:100%; height:auto; }
   .xmas-cap--fly{ position:fixed; left:0; top:0; z-index:99999; will-change:transform; }
   .xmas-cap--pop{ animation:xmasCapPop .7s ease-out 1; }
   @keyframes xmasCapPop{
-    0%{ transform:rotate(-14deg) scaleY(.7); }
-    40%{ transform:rotate(-14deg) scaleY(1.12) translateY(-6px); }
-    70%{ transform:rotate(-14deg) scaleY(.96); }
-    100%{ transform:rotate(-14deg) scaleY(1); }
+    0%{ transform:rotate(10deg) scaleY(.7); }
+    40%{ transform:rotate(10deg) scaleY(1.12) translateY(-6px); }
+    70%{ transform:rotate(10deg) scaleY(.96); }
+    100%{ transform:rotate(10deg) scaleY(1); }
   }
   .xmas-spark{ position:absolute; z-index:6; pointer-events:none; font-size:12px; line-height:1; }
 
   @media (prefers-reduced-motion:reduce){ .xmas-fx{ display:none; } }
 </style>
 
-<div class="xmas-fx" aria-hidden="true">
+<div class="xmas-fx{% if sleigh_src %} xmas-fx--img{% endif %}" aria-hidden="true"{% if cap_src %} data-cap-img="{{ cap_src }}"{% endif %}>
   <div class="sl sl--l"><div class="sl-bob"><div class="sl-flip">
-    {{ sleigh_back }}
-    <div class="sn"><div class="sn-in">{{ santa_svg }}</div></div>
-    {{ sleigh_front }}
+    {%- if sleigh_src -%}
+      <img class="sl-img" src="{{ sleigh_src }}" alt="">
+    {%- else -%}
+      {{ sleigh_back }}
+      <div class="sn"><div class="sn-in">{{ santa_svg }}</div></div>
+      {{ sleigh_front }}
+    {%- endif -%}
   </div></div></div>
 
   <div class="sl sl--r"><div class="sl-bob"><div class="sl-flip">
-    {{ sleigh_back }}
-    <div class="sn"><div class="sn-in">{{ santa_svg }}</div></div>
-    {{ sleigh_front }}
+    {%- if sleigh_src -%}
+      <img class="sl-img" src="{{ sleigh_src }}" alt="">
+    {%- else -%}
+      {{ sleigh_back }}
+      <div class="sn"><div class="sn-in">{{ santa_svg }}</div></div>
+      {{ sleigh_front }}
+    {%- endif -%}
   </div></div></div>
 
   <div class="flash"></div>
   <div class="crash">CRASH!</div>
 
   <div class="gift">
-    <svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg">
-      <rect x="8" y="36" width="64" height="48" rx="3" fill="#c1121f"/>
-      <rect x="35" y="36" width="10" height="48" fill="#f4c95d"/>
+    {%- if gift_src -%}
+      <img src="{{ gift_src }}" alt="">
+    {%- else -%}
+    <svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="108" rx="38" ry="5" fill="#000" opacity=".25"/>
+      <rect x="12" y="46" width="76" height="58" rx="3" fill="url(#xmRed)"/>
+      <rect x="66" y="46" width="22" height="58" rx="3" fill="#000" opacity=".16"/>
+      <rect x="12" y="46" width="6" height="58" fill="#fff" opacity=".12"/>
+      <rect x="43" y="46" width="14" height="58" fill="url(#xmGold)"/>
+      <rect x="46" y="46" width="3" height="58" fill="#fff" opacity=".35"/>
+      <rect x="12" y="50" width="76" height="5" fill="#000" opacity=".2"/>
+      <path d="M46 36 C40 46 32 50 26 62 L35 59 L37 68 C43 57 49 48 51 38Z" fill="url(#xmGold)" stroke="#b0801f" stroke-width=".8"/>
+      <path d="M54 36 C60 46 68 50 74 62 L65 59 L63 68 C57 57 51 48 49 38Z" fill="url(#xmGold)" stroke="#b0801f" stroke-width=".8"/>
       <g class="gift-lid">
-        <rect x="4" y="24" width="72" height="16" rx="3" fill="#e63946"/>
-        <rect x="35" y="24" width="10" height="16" fill="#f4c95d"/>
-        <ellipse cx="28" cy="18" rx="12" ry="8" fill="none" stroke="#f4c95d" stroke-width="5" transform="rotate(-20 28 18)"/>
-        <ellipse cx="52" cy="18" rx="12" ry="8" fill="none" stroke="#f4c95d" stroke-width="5" transform="rotate(20 52 18)"/>
-        <circle cx="40" cy="22" r="5" fill="#f4c95d"/>
+        <rect x="8" y="34" width="84" height="16" rx="3" fill="url(#xmRedL)"/>
+        <rect x="8" y="34" width="84" height="4" rx="2" fill="#fff" opacity=".22"/>
+        <rect x="43" y="34" width="14" height="16" fill="url(#xmGold)"/>
+        <path d="M50 34 C34 10 12 14 18 28 C22 38 40 36 50 34Z" fill="url(#xmGold)" stroke="#b0801f" stroke-width="1"/>
+        <path d="M46 32 C36 19 25 19 25 26 C27 32 38 32 46 32Z" fill="#f9e08a"/>
+        <path d="M50 34 C66 10 88 14 82 28 C78 38 60 36 50 34Z" fill="url(#xmGold)" stroke="#b0801f" stroke-width="1"/>
+        <path d="M54 32 C64 19 75 19 75 26 C73 32 62 32 54 32Z" fill="#f9e08a"/>
+        <circle cx="50" cy="34" r="6" fill="url(#xmGold)" stroke="#b0801f" stroke-width="1"/>
       </g>
     </svg>
+    {%- endif -%}
   </div>
 </div>
 
@@ -168,11 +252,22 @@
   if (!root) return;
 
   var CAP_SVG =
-    '<svg viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">' +
-    '<path d="M10 60 C12 18 52 -2 86 20 C72 22 66 38 66 60 Z" fill="#d62828"/>' +
-    '<path d="M10 60 C12 40 24 26 40 20 C26 34 24 48 26 60 Z" fill="#a4161a" opacity=".45"/>' +
-    '<rect x="4" y="52" width="84" height="16" rx="8" fill="#fff"/>' +
-    '<circle cx="88" cy="20" r="9" fill="#fff"/></svg>';
+    '<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs>' +
+    '<linearGradient id="xcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee3b43"/><stop offset=".55" stop-color="#c1121f"/><stop offset="1" stop-color="#860c16"/></linearGradient>' +
+    '<linearGradient id="xcF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d8dfe6"/></linearGradient>' +
+    '<radialGradient id="xcP" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d3dbe3"/></radialGradient>' +
+    '</defs>' +
+    '<path d="M10 64 C8 36 28 10 58 8 C76 7 90 20 92 38 C88 34 80 36 78 44 C76 52 80 60 82 66 Z" fill="url(#xcR)"/>' +
+    '<path d="M58 8 C76 7 90 20 92 38 C88 34 80 36 78 44 C74 30 66 16 58 8Z" fill="#6d0a12" opacity=".35"/>' +
+    '<path d="M16 58 C16 38 28 22 44 15 C32 27 28 42 28 58Z" fill="#ff7077" opacity=".35"/>' +
+    '<path d="M5 68 C5 59 14 55 22 59 C26 55 34 55 38 59 C44 55 52 55 56 59 C62 55 70 55 74 59 C82 55 91 59 91 68 C91 77 82 80 74 76 C70 80 62 80 56 76 C52 80 44 80 38 76 C34 80 26 80 22 76 C14 80 5 77 5 68Z" fill="url(#xcF)" stroke="#c9d1d8" stroke-width="1"/>' +
+    '<path d="M12 70 C30 76 66 76 86 70" stroke="#c4ccd4" stroke-width="2" fill="none" opacity=".6"/>' +
+    '<circle cx="89" cy="38" r="10" fill="url(#xcP)"/>' +
+    '<circle cx="82" cy="34" r="3.4" fill="#fff"/><circle cx="95" cy="33" r="3.2" fill="#f2f6f9"/><circle cx="92" cy="46" r="3.4" fill="#fff"/><circle cx="82" cy="44" r="3" fill="#eef2f6"/>' +
+    '</svg>';
+  var capImg = root.getAttribute('data-cap-img');
+  var CAP_HTML = capImg ? '<img src="' + capImg + '" alt="">' : CAP_SVG;
 
   function $(s, c) { return (c || root).querySelector(s); }
   function A(el, kf, o) { o = o || {}; if (o.fill == null) o.fill = 'both'; return el.animate(kf, o); }
@@ -181,7 +276,9 @@
 
   /* ============ LOGO dhundna ============
      Agar cap logo par na baithe to apne logo ka selector yahan set karo:
-     window.XMAS_LOGO_SELECTOR = '.apna-logo-class';  (is script se pehle)  */
+       window.XMAS_LOGO_SELECTOR = '.apna-logo-class';
+     Cap logo ke kis hisse par baithe (0 = left, 1 = right; default 0.44 = "D" of DIAMOND):
+       window.XMAS_CAP_POS = 0.44;                                                      */
   function okEl(el) {
     if (!el || root.contains(el)) return false;
     var r = el.getBoundingClientRect();
@@ -198,6 +295,7 @@
     }
     return null;
   }
+  function capPos() { return typeof window.XMAS_CAP_POS === 'number' ? window.XMAS_CAP_POS : 0.44; }
 
   function placeCap(el, pop) {
     if (!el) return;
@@ -208,10 +306,11 @@
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     var cap = document.createElement('span');
     cap.className = 'xmas-cap' + (pop ? ' xmas-cap--pop' : '');
-    cap.innerHTML = CAP_SVG;
+    cap.innerHTML = CAP_HTML;
     host.appendChild(cap);
     var w = cap.offsetWidth, r = el.getBoundingClientRect(), hr = host.getBoundingClientRect();
-    var left = r.left - hr.left - 14, top = r.top - hr.top - w * 0.55;
+    var left = (r.left - hr.left) + r.width * capPos() - w * 0.5;
+    var top = (r.top - hr.top) - w * 0.7;
     cap.style.left = left + 'px';
     cap.style.top = top + 'px';
     if (pop) {
@@ -233,25 +332,25 @@
     }
   }
 
-  /* Cap gift ke andar se nikalke logo tak udti hai */
+  /* Cap gift ke andar se nikalke logo ke D tak udti hai */
   function flyCap(el) {
     var r = el.getBoundingClientRect();
     if (r.bottom < 0 || r.top > window.innerHeight) { placeCap(el, true); return; }
     var g = $('.gift').getBoundingClientRect();
     var fly = document.createElement('span');
     fly.className = 'xmas-cap xmas-cap--fly';
-    fly.innerHTML = CAP_SVG;
+    fly.innerHTML = CAP_HTML;
     document.body.appendChild(fly);
     var w = fly.offsetWidth;
     var sx = g.left + g.width / 2 - w / 2, sy = g.top - w * 0.2;
-    var ex = r.left - 14, ey = r.top - w * 0.55;
+    var ex = r.left + r.width * capPos() - w * 0.5, ey = r.top - w * 0.7;
     var mx = (sx + ex) / 2 + 70, my = ey + (sy - ey) * 0.35;
     var anim = fly.animate([
       { transform: 'translate(' + sx + 'px,' + sy + 'px) rotate(0deg) scale(.3)', offset: 0 },
       { transform: 'translate(' + (sx + (ex - sx) * .06) + 'px,' + (sy - 90) + 'px) rotate(120deg) scale(1.25)', offset: .2 },
       { transform: 'translate(' + mx + 'px,' + my + 'px) rotate(260deg) scale(1.15)', offset: .62 },
-      { transform: 'translate(' + ex + 'px,' + (ey - 16) + 'px) rotate(340deg) scale(1)', offset: .86 },
-      { transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(346deg) scale(1)', offset: 1 }
+      { transform: 'translate(' + ex + 'px,' + (ey - 16) + 'px) rotate(362deg) scale(1)', offset: .86 },
+      { transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(370deg) scale(1)', offset: 1 }
     ], { duration: 1700, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'forwards' });
     anim.onfinish = function () { fly.remove(); placeCap(el, true); };
   }
@@ -323,7 +422,9 @@
 
     /* Santa ko rath se bahar uchhalna */
     function launch(sl, side) {
-      var sn = $('.sn', sl), r = sn.getBoundingClientRect(), rr = root.getBoundingClientRect();
+      var sn = $('.sn', sl);
+      if (!sn) return;
+      var r = sn.getBoundingClientRect(), rr = root.getBoundingClientRect();
       var sw = r.width, sh = r.height, l0 = r.left - rr.left, t0 = r.top - rr.top;
       root.appendChild(sn);
       sn.classList.add('sn--free');
@@ -390,8 +491,8 @@
       /* rath peeche uchhalte hain aur tilt hote hain */
       A(sL, [{ transform: T(hitL) }, { transform: T(hitL - 50), offset: .4 }, { transform: T(hitL - 26) }], { duration: 650, easing: 'ease-out' });
       A(sR, [{ transform: T(hitR) }, { transform: T(hitR + 50), offset: .4 }, { transform: T(hitR + 26) }], { duration: 650, easing: 'ease-out' });
-      A(bobL, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-12deg)', offset: .3 }, { transform: 'rotate(5deg)', offset: .6 }, { transform: 'rotate(0deg)' }], { duration: 750, easing: 'ease-out' });
-      A(bobR, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(12deg)', offset: .3 }, { transform: 'rotate(-5deg)', offset: .6 }, { transform: 'rotate(0deg)' }], { duration: 750, easing: 'ease-out' });
+      A(bobL, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-10deg)', offset: .3 }, { transform: 'rotate(4deg)', offset: .6 }, { transform: 'rotate(0deg)' }], { duration: 750, easing: 'ease-out' });
+      A(bobR, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(10deg)', offset: .3 }, { transform: 'rotate(-4deg)', offset: .6 }, { transform: 'rotate(0deg)' }], { duration: 750, easing: 'ease-out' });
     }, 1700);
 
     /* 3. Gift takkar se nikalta hai */
@@ -419,14 +520,15 @@
 
     /* 4. Gift hilta hai -> khulta hai -> cap nikalti hai */
     later(function () {
-      A($('svg', gift), [
+      A(gift.firstElementChild, [
         { transform: 'rotate(0)' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(9deg)' },
         { transform: 'rotate(-6deg)' }, { transform: 'rotate(5deg)' }, { transform: 'rotate(0)' }
       ], { duration: 700 });
     }, 3300);
 
     later(function () {
-      A($('.gift-lid'), [
+      var lid = $('.gift-lid');
+      if (lid) A(lid, [
         { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
         { transform: 'translateY(-70px) rotate(-30deg)', opacity: 0 }
       ], { duration: 700, easing: 'ease-out' });
