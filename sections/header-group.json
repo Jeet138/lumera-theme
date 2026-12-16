@@ -39,7 +39,7 @@
         ".announcement-item__in {text-transform: uppercase;}"
       ],
       "settings": {
-        "enable": true,
+        "enable": false,
         "animation": "fade",
         "size_text": "small",
         "announ_type": "scroll",
