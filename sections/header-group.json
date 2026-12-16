@@ -51,7 +51,7 @@
         "size_icon": 24,
         "speed": 20,
         "scroll_type": "from-right",
-        "background": "#053931",
+        "background": "#041C07",
         "gradient_bg": "",
         "text": "#ffffff"
       }
@@ -248,6 +248,7 @@
         "menu_banner_classic_fPKFJx"
       ],
       "settings": {
+        "logo": "shopify://shop_images/diamond-logo.png",
         "logo_max_width": 100,
         "enable_transparent": false,
         "hover_transparent": false,
@@ -255,7 +256,7 @@
         "setwidth": "full",
         "layout_header": "logo-center-navigation-split",
         "type_sticky": "sticky-top",
-        "height_header": "small",
+        "height_header": "normal",
         "background": "#fef8f1",
         "textcolor": "#000000",
         "linkcolor": "#002a41",
@@ -272,8 +273,8 @@
         "font_sizemenu": "15px",
         "font_weight": "400",
         "menu_spacing": 0,
-        "menu_space": 0.7,
-        "type_menu": "uppercase",
+        "menu_space": 0.5,
+        "type_menu": "capitalize",
         "menu_active": "thick-line",
         "menu_label_text": "#ffffff",
         "menu_label_new": "#34bf49",
