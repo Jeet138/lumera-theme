@@ -35,11 +35,12 @@
         "item_3TJVCY",
         "item_rL98qW"
       ],
+      "disabled": true,
       "custom_css": [
         ".announcement-item__in {text-transform: uppercase;}"
       ],
       "settings": {
-        "enable": false,
+        "enable": true,
         "animation": "fade",
         "size_text": "small",
         "announ_type": "scroll",
