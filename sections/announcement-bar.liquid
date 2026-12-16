@@ -1,5 +1,14 @@
 {%- if section.settings.enable -%}
   {%- liquid
+    assign type = section.settings.announ_type | default: 'carousel'
+    assign scroll_type = section.settings.scroll_type
+    assign speed = section.settings.speed | default: 10
+    assign size_icon = section.settings.size_icon | default: 24
+    assign rotate_speed = section.settings.rotate_speed | default: 4
+    assign letter_spacing = section.settings.letter_spacing | default: 1
+    assign scroll_dot = section.settings.scroll_dot | default: 'dot'
+    assign size_text = section.settings.size_text
+
     assign enable_login_topbar = section.settings.enable_login_topbar
     assign enable_money_topbar = section.settings.enable_money_topbar
     assign enable_language_topbar = section.settings.enable_language_topbar
@@ -10,10 +19,6 @@
     assign background = section.settings.background
     assign text_color = section.settings.text_color
     assign font_size_topbar = section.settings.font_size_topbar
-
-    assign center_text = section.settings.center_text
-    assign center_link_text = section.settings.center_link_text
-    assign center_link = section.settings.center_link | default: 'https://lumerafinejewellery.com/'
 
     assign enable_countdown = section.settings.enable_countdown
     assign text_countdown = section.settings.text_countdown
@@ -79,10 +84,7 @@
         }
 
         /* =========================================================
-           TOP BAR LAYOUT (grid) - koi negative margin nahi,
-           har screen par left/right content poora dikhega.
-           Side padding header (.lh-container) jaisa hi hai,
-           taaki top bar aur header ke edges line me rahe.
+           TOP BAR LAYOUT (grid): left | center (announcement) | right
            ========================================================= */
         .announcement-bar .tb-container{
           width: 100% !important;
@@ -118,29 +120,12 @@
           flex-shrink: 0;
         }
 
-        /* CENTER: fixed line (scroll nahi). Upar align hai taaki header ka logo/hat text ko na dabaye */
+        /* CENTER: upar align, taaki header ka logo/hat text ko na dabaye */
         #announcement-topbar .tb__center{
           min-width: 0;
           text-align: center;
           align-self: start;
         }
-        #announcement-topbar .center-content-bar{
-          display: flex;
-          justify-content: center;
-          align-items: center;
-        }
-        #announcement-topbar .center-block-content{
-          display: inline-flex;
-          align-items: center;
-          white-space: nowrap;
-        }
-        @media (max-width: 575px){
-          #announcement-topbar .center-block-content{
-            white-space: normal;
-            text-align: center;
-          }
-        }
-
         #announcement-topbar .tb__right{
           align-items: center;
           justify-content: flex-end;
@@ -201,6 +186,120 @@
         font-size: 65% !important;
         text-transform: none !important;
         letter-spacing: 0 !important;
+        }
+
+        /* ---------- Rotating text (ek line, har kuch seconds me badalti hai) ---------- */
+        .announcement-rotator{
+          position:relative;
+          display:grid;
+          align-items:center;
+          justify-items:center;
+          width:100%;
+          overflow:hidden;
+          padding:.1rem 2.25rem;
+        }
+        .announcement-rotator__item{
+          grid-area:1 / 1;
+          width:100%;
+          margin:0;
+          text-align:center;
+          letter-spacing:{{ letter_spacing }}px;
+          opacity:0;
+          visibility:hidden;
+          transition:opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
+        }
+        .announcement-rotator__item.is-active{
+          opacity:1;
+          visibility:visible;
+          transition-delay:0s;
+        }
+        .announcement-rotator__item.is-leaving{
+          opacity:0;
+          visibility:visible;
+          transition-delay:0s;
+        }
+        .announcement-rotator[data-effect="slide-up"] .announcement-rotator__item{ transform:translateY(100%); }
+        .announcement-rotator[data-effect="slide-up"] .announcement-rotator__item.is-active{ transform:translateY(0); }
+        .announcement-rotator[data-effect="slide-up"] .announcement-rotator__item.is-leaving{ transform:translateY(-100%); }
+
+        .announcement-rotator__btn{
+          position:absolute;
+          top:50%;
+          transform:translateY(-50%);
+          z-index:2;
+          width:24px;
+          height:24px;
+          padding:0;
+          border:0;
+          background:transparent;
+          color:var(--color-body-text);
+          cursor:pointer;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          opacity:.8;
+        }
+        .announcement-rotator__btn:hover{ opacity:1; }
+        .announcement-rotator__btn--prev{ left:0; }
+        .announcement-rotator__btn--next{ right:0; }
+        .announcement-rotator__btn svg{ width:14px; height:14px; }
+        @media (prefers-reduced-motion:reduce){
+          .announcement-rotator__item{ transition:none; }
+        }
+
+        /* ---------- Auto - Scrolling (marquee) ---------- */
+        .marquee-wrapper{
+          width:100%;
+          overflow:hidden;
+          position:relative;
+        }
+        .marquee-track{
+          display:flex;
+          width:max-content;
+          animation: tb-marquee {{ speed }}s linear infinite;
+        }
+        .marquee-track.is-from-left{ animation-direction: reverse; }
+        .marquee-group{
+          display:flex;
+          align-items:center;
+          white-space:nowrap;
+          flex-shrink:0;
+        }
+        .marquee-wrapper:hover .marquee-track{ animation-play-state:paused; }
+        @keyframes tb-marquee{
+          from{ transform:translateX(0); }
+          to{ transform:translateX(-50%); }
+        }
+        .announcement-dot{
+          width:4px;
+          height:4px;
+          display:block;
+          border-radius:50%;
+          background-color:var(--color-body-text);
+          margin:0 28px;
+        }
+        .announcement-line{
+          width:32px;
+          height:1px;
+          display:block;
+          background-color:var(--color-body-text);
+          margin:0 20px;
+        }
+        .announcement-none{ display:block; width:40px; }
+        .announcement-icon{ width:{{ size_icon }}px; height:auto; margin-right:8px; }
+
+        .center-block-content{
+          display:inline-flex;
+          align-items:center;
+          white-space:nowrap;
+          padding:0 12px;
+        }
+        @media (max-width: 575px){
+          .announcement-rotator__item .center-block-content{
+            white-space:normal;
+            text-align:center;
+          }
+          .announcement-rotator{ padding-left:1rem; padding-right:1rem; }
         }
   </style>
   <announcement-bar>
@@ -263,16 +362,116 @@
               {%- endif -%}
             </div>
 
-            {%- comment -%} CENTER: ek fixed announcement line (no scroll) {%- endcomment -%}
+            {%- comment -%} CENTER: announcement (Rotating text / Auto - Scrolling) {%- endcomment -%}
             <div class="tb__center">
-              <div class="center-content-bar">
-                <span class="center-block-content">
-                  {{ center_text }}
-                  {%- if center_link_text != blank -%}
-                    <a href="{{ center_link }}" class="link pl-2">{{ center_link_text }}</a>
+              {%- if section.blocks.size == 0 -%}
+
+                <div class="announcement-rotator">
+                  <div class="announcement-rotator__item is-active">
+                    <span class="center-block-content">
+                      Christmas Sale Live- Flat 25% OFF
+                      <a href="https://lumerafinejewellery.com/" class="link pl-2">Shop Now</a>
+                    </span>
+                  </div>
+                </div>
+
+              {%- elsif type == 'carousel' -%}
+
+                <div
+                  class="announcement-rotator"
+                  data-rotator-id="{{ section.id }}"
+                  data-speed="{{ rotate_speed | times: 1000 }}"
+                  data-effect="{{ section.settings.rotate_effect }}"
+                >
+                  {%- for block in section.blocks -%}
+                    {%- liquid
+                      if block.type == 'Item'
+                        assign b_text = block.settings.code
+                        assign b_btn = block.settings.button_text
+                        assign b_link = block.settings.button_link
+                        assign b_show = false
+                        if b_btn != blank
+                          assign b_show = true
+                        endif
+                      else
+                        assign b_text = block.settings.text
+                        assign b_btn = block.settings.link_text | default: 'Shop Now'
+                        assign b_link = block.settings.link
+                        assign b_show = false
+                        if b_link != blank
+                          assign b_show = true
+                        endif
+                      endif
+                    -%}
+                    <div class="announcement-rotator__item rte {{ size_text }}" {{ block.shopify_attributes }}>
+                      <span class="center-block-content">
+                        {{ b_text }}
+                        {%- if b_show -%}
+                          <a href="{{ b_link | default: '#' }}" class="link pl-2">{{ b_btn }}</a>
+                        {%- endif -%}
+                      </span>
+                    </div>
+                  {%- endfor -%}
+                  {%- if section.settings.show_arrows and section.blocks.size > 1 -%}
+                    <button type="button" class="announcement-rotator__btn announcement-rotator__btn--prev" aria-label="Previous announcement">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                    </button>
+                    <button type="button" class="announcement-rotator__btn announcement-rotator__btn--next" aria-label="Next announcement">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    </button>
                   {%- endif -%}
-                </span>
-              </div>
+                </div>
+
+              {%- else -%}
+
+                <div class="marquee-wrapper">
+                  <div class="marquee-track {% if scroll_type == 'from-left' %}is-from-left{% endif %}">
+                    {%- for i in (1..4) -%}
+                      <div class="marquee-group">
+                        {%- for block in section.blocks -%}
+                          {%- liquid
+                            if block.type == 'Item'
+                              assign b_text = block.settings.code
+                              assign b_btn = block.settings.button_text
+                              assign b_link = block.settings.button_link
+                              assign b_show = false
+                              if b_btn != blank
+                                assign b_show = true
+                              endif
+                            else
+                              assign b_text = block.settings.text
+                              assign b_btn = block.settings.link_text | default: 'Shop Now'
+                              assign b_link = block.settings.link
+                              assign b_show = false
+                              if b_link != blank
+                                assign b_show = true
+                              endif
+                            endif
+                          -%}
+                          <span class="center-block-content {{ size_text }}" {{ block.shopify_attributes }}>
+                            {%- if block.settings.image != blank -%}
+                              <img
+                                class="announcement-icon"
+                                src="{{ block.settings.image | image_url: width: 240 }}"
+                                alt="{{ block.settings.image.alt | escape }}"
+                                loading="lazy"
+                                width="{{ block.settings.image.width }}"
+                                height="{{ block.settings.image.height }}"
+                              >
+                            {%- endif -%}
+                            {{ b_text }}
+                            {%- if b_show -%}
+                              <a href="{{ b_link | default: '#' }}" class="link pl-2">{{ b_btn }}</a>
+                            {%- endif -%}
+                          </span>
+                          <span class="announcement-{{ scroll_dot }}"></span>
+                        {%- endfor -%}
+                      </div>
+                    {%- endfor -%}
+                  </div>
+                </div>
+
+              {%- endif -%}
             </div>
 
             <div class="tb__right d-none d-lg-flex">
@@ -379,6 +578,63 @@
       customElements.define('announcement-bar', AnnouncementBar);
     }
   </script>
+
+  {%- if type == 'carousel' and section.blocks.size > 0 -%}
+    <script>
+      (function () {
+        var box = document.querySelector('[data-rotator-id="{{ section.id }}"]');
+        if (!box) return;
+
+        var items = [].slice.call(box.querySelectorAll('.announcement-rotator__item'));
+        if (!items.length) return;
+        items[0].classList.add('is-active');
+        if (items.length < 2) return;
+
+        var delay = parseInt(box.getAttribute('data-speed'), 10) || 4000;
+        var index = 0, timer = null, hovering = false;
+
+        /* Message number n dikhao (wrap hota hai). Purana message "is-leaving" se animate hoke jata hai. */
+        function show(n) {
+          n = (n + items.length) % items.length;
+          if (n === index) return;
+          var prev = items[index];
+          prev.classList.remove('is-active');
+          prev.classList.add('is-leaving');
+          setTimeout(function () { prev.classList.remove('is-leaving'); }, 700);
+          index = n;
+          items[index].classList.add('is-active');
+        }
+
+        function stop() { if (timer) { clearInterval(timer); timer = null; } }
+        function start() {
+          stop();
+          timer = setInterval(function () {
+            if (!hovering && !document.hidden) show(index + 1);
+          }, delay);
+        }
+
+        /* Mouse upar ho to ruk jao, taaki text padh sako / link click kar sako */
+        box.addEventListener('mouseenter', function () { hovering = true; });
+        box.addEventListener('mouseleave', function () { hovering = false; });
+
+        var prevBtn = box.querySelector('.announcement-rotator__btn--prev');
+        var nextBtn = box.querySelector('.announcement-rotator__btn--next');
+        if (prevBtn) prevBtn.addEventListener('click', function () { show(index - 1); start(); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { show(index + 1); start(); });
+
+        /* Theme editor: block select karne par wahi dikhao aur rotation roko */
+        document.addEventListener('shopify:block:select', function (e) {
+          var i = items.indexOf(e.target);
+          if (i > -1) { stop(); show(i); }
+        });
+        document.addEventListener('shopify:block:deselect', function (e) {
+          if (items.indexOf(e.target) > -1) start();
+        });
+
+        start();
+      })();
+    </script>
+  {%- endif -%}
 {%- endif -%}
 {% schema %}
 {
@@ -511,27 +767,115 @@
     },
     {
       "type": "header",
-      "content": "Center Column (Announcement)",
-      "info": "Ek fixed line, scroll nahi hota"
+      "content": "Center Column (Announcements)"
     },
     {
-      "type": "text",
-      "id": "center_text",
-      "label": "Announcement Text",
-      "default": "Christmas Sale Live- Flat 25% OFF"
+      "type": "select",
+      "id": "size_text",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "normal", "label": "Normal" }
+      ],
+      "label": "Text Size"
     },
     {
-      "type": "text",
-      "id": "center_link_text",
-      "label": "Link Button Text",
-      "info": "Khali chhodo to link nahi dikhega",
-      "default": "Shop Now"
+      "type": "select",
+      "id": "announ_type",
+      "default": "carousel",
+      "options": [
+        { "value": "carousel", "label": "Rotating text (changes every few seconds)" },
+        { "value": "scroll", "label": "Auto - Scrolling" }
+      ],
+      "label": "Type"
     },
     {
-      "type": "url",
-      "id": "center_link",
-      "label": "Link",
-      "info": "Khali chhodo to lumerafinejewellery.com par jayega"
+      "type": "header",
+      "content": "Rotating text",
+      "info": "These settings only work with Type = Rotating text"
+    },
+    {
+      "type": "range",
+      "id": "rotate_speed",
+      "label": "Change text every",
+      "unit": "s",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "rotate_effect",
+      "label": "Change effect",
+      "default": "fade",
+      "options": [
+        { "value": "fade", "label": "Fade" },
+        { "value": "slide-up", "label": "Slide up" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "label": "Letter spacing",
+      "unit": "px",
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "default": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show previous / next arrows",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Auto - Scrolling",
+      "info": "This config only work with Auto - Scrolling"
+    },
+    {
+      "type": "select",
+      "id": "scroll_dot",
+      "default": "dot",
+      "options": [
+        { "value": "dot", "label": "Dot" },
+        { "value": "line", "label": "Line" },
+        { "value": "none", "label": "None" }
+      ],
+      "label": "Dot,Line"
+    },
+    {
+      "type": "range",
+      "id": "size_icon",
+      "label": "Icon Size",
+      "unit": "px",
+      "min": 4,
+      "max": 120,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Scrolling Speed",
+      "unit": "s",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 10,
+      "info": "Auto - Scrolling"
+    },
+    {
+      "type": "select",
+      "id": "scroll_type",
+      "default": "from-right",
+      "options": [
+        { "value": "from-left", "label": "From Left" },
+        { "value": "from-right", "label": "From Right" }
+      ],
+      "label": "Scroll Animation",
+      "info": "Auto - Scrolling"
     },
     {
       "type": "header",
@@ -644,6 +988,77 @@
       "default": "2025-05-11T00:00:00",
       "info": "2025-05-11T00:00:00"
     }
-  ]
+  ],
+  "blocks": [
+    {
+      "type": "Item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Icon",
+          "info": "Only used with Auto - Scrolling"
+        },
+        {
+          "type": "textarea",
+          "id": "code",
+          "label": "HTML and Text",
+          "default": "Christmas Sale Live- Flat 25% OFF"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Link to"
+        }
+      ]
+    },
+    {
+      "type": "announcement",
+      "name": "Announcement Item (old)",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Icon",
+          "info": "Only used with Auto - Scrolling"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Announcement Text",
+          "default": "Christmas Sale Live- Flat 25% OFF"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Link Button Text",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      {
+        "type": "Item",
+        "settings": {
+          "code": "Christmas Sale Live- Flat 25% OFF",
+          "button_text": "Shop Now",
+          "button_link": "https://lumerafinejewellery.com/"
+        }
+      }
+    ]
+  }
 }
 {% endschema %}
