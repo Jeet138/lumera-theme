@@ -60,28 +60,26 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
-        "announcement_Wiz4TY": {
+        "announcement_NTL99M": {
           "type": "announcement",
-          "disabled": true,
           "settings": {
-            "text": "New Arrivals Up to 25% Off",
+            "text": "Christmas Sale Live- Flat 25% OFF",
             "link_text": "Shop Now",
-            "link": "shopify://collections"
+            "link": ""
           }
         },
-        "announcement_hGJBRN": {
+        "announcement_7rmALt": {
           "type": "announcement",
-          "disabled": true,
           "settings": {
-            "text": "Limited-time Offer: Save Up To 25%",
+            "text": "Receive a Free Gift Over $1000",
             "link_text": "Shop Now",
-            "link": "shopify://collections"
+            "link": ""
           }
         }
       },
       "block_order": [
-        "announcement_Wiz4TY",
-        "announcement_hGJBRN"
+        "announcement_NTL99M",
+        "announcement_7rmALt"
       ],
       "settings": {
         "enable": true,
