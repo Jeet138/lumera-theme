@@ -17,7 +17,7 @@
         "item_3TJVCY": {
           "type": "Item",
           "settings": {
-            "code": "Use HTML to format your text so it can be easily read.",
+            "code": "Christmas Sale Live- Flat 25% OFF",
             "button_text": "Shop Now",
             "button_link": ""
           }
@@ -25,7 +25,7 @@
         "item_rL98qW": {
           "type": "Item",
           "settings": {
-            "code": "Use HTML to format your text so it can be easily read.",
+            "code": "Receive a Free Gift Over $1000",
             "button_text": "Shop Now",
             "button_link": ""
           }
@@ -35,15 +35,14 @@
         "item_3TJVCY",
         "item_rL98qW"
       ],
-      "disabled": true,
       "custom_css": [
         ".announcement-item__in {text-transform: uppercase;}"
       ],
       "settings": {
         "enable": true,
         "animation": "fade",
-        "size_text": "small",
-        "announ_type": "scroll",
+        "size_text": "normal",
+        "announ_type": "carousel",
         "rotate_speed": 4,
         "rotate_effect": "fade",
         "letter_spacing": 1,
@@ -52,9 +51,9 @@
         "size_icon": 24,
         "speed": 20,
         "scroll_type": "from-right",
-        "background": "#f4d574",
+        "background": "#053931",
         "gradient_bg": "",
-        "text": "#252525"
+        "text": "#FFFFFF"
       }
     },
     "announcement-bar": {
