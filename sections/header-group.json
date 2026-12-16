@@ -35,7 +35,6 @@
         "item_3TJVCY",
         "item_rL98qW"
       ],
-      "disabled": true,
       "custom_css": [
         ".announcement-item__in {text-transform: uppercase;}"
       ],
@@ -252,7 +251,7 @@
         "enable_transparent": false,
         "hover_transparent": false,
         "enable_white": false,
-        "setwidth": "container",
+        "setwidth": "container-fluid",
         "layout_header": "logo-center-navigation-split",
         "type_sticky": "sticky-top",
         "height_header": "small",
