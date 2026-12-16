@@ -282,7 +282,7 @@
         "font_weight": "400",
         "menu_spacing": 0,
         "menu_space": 0.5,
-        "type_menu": "uppercase",
+        "type_menu": "lowercase",
         "menu_active": "thick-line",
         "menu_label_text": "#ffffff",
         "menu_label_new": "#34bf49",
