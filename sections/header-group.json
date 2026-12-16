@@ -95,6 +95,7 @@
         "enable_language_topbar": false,
         "enable_social_topbar": false,
         "enable_login_topbar": true,
+        "size_text": "normal",
         "announ_type": "carousel",
         "rotate_speed": 4,
         "rotate_effect": "fade",
