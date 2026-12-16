@@ -35,7 +35,7 @@
   -%}
   <style>
     .announcement-bar{
-      padding: 0.3rem 0;
+      padding: 0;
       background:{%- if gradient_bg != blank -%} {{ gradient_bg }} {%- else -%} {{ background }} {%- endif -%};
     }
     #announcement-topbar{
@@ -47,100 +47,12 @@
       color: var(--color-body-text);
       font-size: var(--g-font-size);
     }
-    #announcement-topbar .row{
-      line-height: 1;
-      margin: 0;
-    }
-    #announcement-topbar .row > [class*="col-"]{
-      padding-top: 0;
-      padding-bottom: 0;
-    }
-    #announcement-topbar .list-inline-item:not(:last-child){
-      margin-right: 1.5rem;
-    }
     #announcement-topbar .social-icons li a,
     #announcement-topbar .left-custom-link,
     #announcement-topbar .right-custom-link,
-    #announcement-topbar .center-block-content a,
-    #announcement-topbar .site-header__link{
-      color: var(--color-body-text);
-    }
-    #announcement-topbar #HeaderCountryForm .localization-form__select,
-    #announcement-topbar #HeaderLanguageForm .localization-form__select{
-      color: var(--color-body-text);
-      font-size: var(--g-font-size);
-      font-weight: var(--g-font-weight-body);
-      text-transform: inherit;
-      letter-spacing: 0;
-    }
-    #announcement-topbar .tb__right .topbar-block{
-      padding-right: 2.5rem;
-    }
-    #announcement-topbar .tb__right .topbar-block:last-child{
-      padding-right: 0rem;
-    }
-
-    /* =========================================================
-       TOP BAR LAYOUT (grid): left | center (announcement) | right
-       ========================================================= */
-    .announcement-bar .tb-container{
-      width: 100% !important;
-      max-width: 100% !important;
-      padding-left: clamp(14px, 2.5vw, 40px) !important;
-      padding-right: clamp(14px, 2.5vw, 40px) !important;
-    }
-    #announcement-topbar .tb{
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
-      column-gap: clamp(16px, 2.5vw, 40px);
-      line-height: 1.35;
-    }
-    #announcement-topbar .tb__left{
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-      min-width: 0;
-    }
-    #announcement-topbar .tb__line{
-      display: flex;
-      align-items: center;
-      gap: 4px 20px;
-      white-space: nowrap;
-    }
+    #announcement-topbar .site-header__link,
     #announcement-topbar .tb__line a{
       color: var(--color-body-text);
-    }
-    #announcement-topbar .tb__line svg{
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-    }
-    #announcement-topbar .tb__center{
-      min-width: 0;
-      text-align: center;
-    }
-    #announcement-topbar .tb__right{
-      align-items: center;
-      justify-content: flex-end;
-      white-space: nowrap;
-    }
-
-    /* Tablet / mobile: sirf announcement (left/right d-none hai) */
-    @media (max-width: 991.98px){
-      #announcement-topbar .tb{
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-    @media (max-width: 480px){
-      .announcement-bar .tb-container{
-        padding-left: 10px !important;
-        padding-right: 10px !important;
-      }
-    }
-    #announcement-topbar .disclosure__list-wrapper{
-      z-index: 9999;
-      --color-body-text-rgb: {{ settings.color_body_text.red }}, {{ settings.color_body_text.green }}, {{ settings.color_body_text.blue }};
     }
     #announcement-topbar .link{
       color: rgba(var(--color-body-text-rgb),1);
@@ -148,33 +60,29 @@
       text-underline-offset: 3px;
       text-decoration-color: rgba(var(--color-body-text-rgb),1);
     }
-
-    /* COUNTDOWN */
-    .announcement-bar .countdown-timer{ line-height: 1; }
-    .announcement-bar .countdown-timer ul{ display: flex; column-gap: 16px; }
-    .announcement-bar .countdown-timer li{ text-align: center; position: relative; padding: 0; }
-    .announcement-bar .countdown-timer li:not(:last-child):before{
-      content: ":";
-      position: absolute;
-      top: 0;
-      right: -8px;
-    }
-    .announcement-bar .countdown-timer .countdown-time{
-      display: block;
-      text-align: center;
-      font-weight: 500;
-      font-size: var(--g-font-size);
-      min-width: fit-content;
-    }
-    .announcement-bar .countdown-text{
-      font-size: 65% !important;
-      text-transform: none !important;
-      letter-spacing: 0 !important;
+    .announcement-bar .tb-container{
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-left: clamp(14px, 2.5vw, 40px) !important;
+      padding-right: clamp(14px, 2.5vw, 40px) !important;
     }
 
     /* =========================================================
-       TYPE 1: ROTATING TEXT (ek line, har kuch seconds me badalti hai)
+       ROW 1 : ANNOUNCEMENT (slide bar jaisa, full width, center)
        ========================================================= */
+    #announcement-topbar .tb-announce{
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+    #announcement-topbar .tb-announce .container{
+      max-width: 100%;
+    }
+
+    /* ROTATING TEXT */
     .announcement-rotator{
       position: relative;
       display: grid;
@@ -182,7 +90,7 @@
       justify-items: center;
       width: 100%;
       overflow: hidden;
-      padding: 0.15rem 2.25rem;
+      padding: 0.1rem 2.75rem;
     }
     .announcement-rotator__item{
       grid-area: 1 / 1;
@@ -212,8 +120,8 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 2;
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -225,16 +133,14 @@
       opacity: .8;
     }
     .announcement-rotator__btn:hover{ opacity: 1; }
-    .announcement-rotator__btn--prev{ left: 0; }
-    .announcement-rotator__btn--next{ right: 0; }
+    .announcement-rotator__btn--prev{ left: .5rem; }
+    .announcement-rotator__btn--next{ right: .5rem; }
     .announcement-rotator__btn svg{ width: 14px; height: 14px; }
     @media (prefers-reduced-motion: reduce){
       .announcement-rotator__item{ transition: none; }
     }
 
-    /* =========================================================
-       TYPE 2: AUTO - SCROLLING (marquee)
-       ========================================================= */
+    /* AUTO - SCROLLING */
     .marquee-wrapper{
       width: 100%;
       overflow: hidden;
@@ -245,18 +151,14 @@
       width: max-content;
       animation: tb-marquee {{ speed }}s linear infinite;
     }
-    .marquee-track.is-from-left{
-      animation-direction: reverse;
-    }
+    .marquee-track.is-from-left{ animation-direction: reverse; }
     .marquee-group{
       display: flex;
       align-items: center;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .marquee-wrapper:hover .marquee-track{
-      animation-play-state: paused;
-    }
+    .marquee-wrapper:hover .marquee-track{ animation-play-state: paused; }
     @keyframes tb-marquee{
       from{ transform: translateX(0); }
       to{ transform: translateX(-50%); }
@@ -279,7 +181,7 @@
     .announcement-none{ display: block; width: 40px; }
     .announcement-icon{ width: {{ size_icon }}px; height: auto; margin-right: 8px; }
 
-    /* TYPE 3: STATIC */
+    /* STATIC */
     .center-content-bar{
       display: flex;
       justify-content: center;
@@ -299,17 +201,243 @@
         white-space: normal;
         text-align: center;
       }
+      .announcement-rotator{ padding-left: 1rem; padding-right: 1rem; }
+    }
+
+    /* =========================================================
+       ROW 2 (sirf desktop): left contact | (khali, logo ke liye) | right login
+       ========================================================= */
+    #announcement-topbar .tb-main{
+      padding-top: 0.15rem;
+      padding-bottom: 0.45rem;
+    }
+    #announcement-topbar .tb{
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      column-gap: clamp(16px, 2.5vw, 40px);
+      line-height: 1.35;
+    }
+    #announcement-topbar .tb__left{
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+      grid-column: 1;
+    }
+    #announcement-topbar .tb__line{
+      display: flex;
+      align-items: center;
+      gap: 4px 20px;
+      white-space: nowrap;
+    }
+    #announcement-topbar .tb__line svg{
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    #announcement-topbar .tb__right{
+      grid-column: 3;
+      align-items: center;
+      justify-content: flex-end;
+      white-space: nowrap;
+    }
+    #announcement-topbar .tb__right .topbar-block{ padding-right: 2.5rem; }
+    #announcement-topbar .tb__right .topbar-block:last-child{ padding-right: 0; }
+    #announcement-topbar #HeaderCountryForm .localization-form__select,
+    #announcement-topbar #HeaderLanguageForm .localization-form__select{
+      color: var(--color-body-text);
+      font-size: var(--g-font-size);
+      font-weight: var(--g-font-weight-body);
+      text-transform: inherit;
+      letter-spacing: 0;
+    }
+    #announcement-topbar .disclosure__list-wrapper{
+      z-index: 9999;
+      --color-body-text-rgb: {{ settings.color_body_text.red }}, {{ settings.color_body_text.green }}, {{ settings.color_body_text.blue }};
+    }
+    @media (max-width: 480px){
+      .announcement-bar .tb-container{
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+      }
+    }
+
+    /* COUNTDOWN */
+    .announcement-bar .countdown-timer{ line-height: 1; }
+    .announcement-bar .countdown-timer ul{ display: flex; column-gap: 16px; }
+    .announcement-bar .countdown-timer li{ text-align: center; position: relative; padding: 0; }
+    .announcement-bar .countdown-timer li:not(:last-child):before{
+      content: ":";
+      position: absolute;
+      top: 0;
+      right: -8px;
+    }
+    .announcement-bar .countdown-timer .countdown-time{
+      display: block;
+      text-align: center;
+      font-weight: 500;
+      font-size: var(--g-font-size);
+      min-width: fit-content;
+    }
+    .announcement-bar .countdown-text{
+      font-size: 65% !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
     }
   </style>
 
   <announcement-bar>
     <div class="announcement-bar" data-aos="{{ section.settings.animation }}">
-      <div class="tb-container">
-        <div id="announcement-topbar">
+      <div id="announcement-topbar">
+
+        {%- comment -%} ROW 1: ANNOUNCEMENT (slide bar jaisa) {%- endcomment -%}
+        <div class="tb-container tb-announce">
+          {%- if section.blocks.size == 0 -%}
+
+            <div class="center-content-bar">
+              <span class="center-block-content">
+                Christmas Sale Live- Flat 25% OFF
+                <a href="https://lumerafinejewellery.com/" class="link pl-2">Shop Now</a>
+              </span>
+            </div>
+
+          {%- elsif announ_type == 'carousel' -%}
+
+            <div
+              class="announcement-rotator"
+              data-rotator-id="{{ section.id }}"
+              data-speed="{{ rotate_speed | times: 1000 }}"
+              data-effect="{{ section.settings.rotate_effect }}"
+            >
+              {%- for block in section.blocks -%}
+                {%- liquid
+                  if block.type == 'Item'
+                    assign b_text = block.settings.code
+                    assign b_btn = block.settings.button_text
+                    assign b_link = block.settings.button_link
+                    assign b_show = false
+                    if b_btn != blank
+                      assign b_show = true
+                    endif
+                  else
+                    assign b_text = block.settings.text
+                    assign b_btn = block.settings.link_text | default: 'Shop Now'
+                    assign b_link = block.settings.link
+                    assign b_show = false
+                    if b_link != blank
+                      assign b_show = true
+                    endif
+                  endif
+                -%}
+                <div class="announcement-rotator__item" {{ block.shopify_attributes }}>
+                  <span class="center-block-content">
+                    {{ b_text }}
+                    {%- if b_show -%}
+                      <a href="{{ b_link | default: '#' }}" class="link pl-2">{{ b_btn }}</a>
+                    {%- endif -%}
+                  </span>
+                </div>
+              {%- endfor -%}
+              {%- if section.settings.show_arrows and section.blocks.size > 1 -%}
+                <button type="button" class="announcement-rotator__btn announcement-rotator__btn--prev" aria-label="Previous announcement">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <button type="button" class="announcement-rotator__btn announcement-rotator__btn--next" aria-label="Next announcement">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              {%- endif -%}
+            </div>
+
+          {%- elsif announ_type == 'scroll' -%}
+
+            <div class="marquee-wrapper">
+              <div class="marquee-track {% if scroll_type == 'from-left' %}is-from-left{% endif %}">
+                {%- for i in (1..4) -%}
+                  <div class="marquee-group">
+                    {%- for block in section.blocks -%}
+                      {%- liquid
+                        if block.type == 'Item'
+                          assign b_text = block.settings.code
+                          assign b_btn = block.settings.button_text
+                          assign b_link = block.settings.button_link
+                          assign b_show = false
+                          if b_btn != blank
+                            assign b_show = true
+                          endif
+                        else
+                          assign b_text = block.settings.text
+                          assign b_btn = block.settings.link_text | default: 'Shop Now'
+                          assign b_link = block.settings.link
+                          assign b_show = false
+                          if b_link != blank
+                            assign b_show = true
+                          endif
+                        endif
+                      -%}
+                      <span class="center-block-content" {{ block.shopify_attributes }}>
+                        {%- if block.settings.image != blank -%}
+                          <img
+                            class="announcement-icon"
+                            src="{{ block.settings.image | image_url: width: 240 }}"
+                            alt="{{ block.settings.image.alt | escape }}"
+                            loading="lazy"
+                            width="{{ block.settings.image.width }}"
+                            height="{{ block.settings.image.height }}"
+                          >
+                        {%- endif -%}
+                        {{ b_text }}
+                        {%- if b_show -%}
+                          <a href="{{ b_link | default: '#' }}" class="link pl-2">{{ b_btn }}</a>
+                        {%- endif -%}
+                      </span>
+                      <span class="announcement-{{ scroll_dot }}"></span>
+                    {%- endfor -%}
+                  </div>
+                {%- endfor -%}
+              </div>
+            </div>
+
+          {%- else -%}
+
+            <div class="center-content-bar">
+              {%- for block in section.blocks -%}
+                {%- liquid
+                  if block.type == 'Item'
+                    assign b_text = block.settings.code
+                    assign b_btn = block.settings.button_text
+                    assign b_link = block.settings.button_link
+                    assign b_show = false
+                    if b_btn != blank
+                      assign b_show = true
+                    endif
+                  else
+                    assign b_text = block.settings.text
+                    assign b_btn = block.settings.link_text | default: 'Shop Now'
+                    assign b_link = block.settings.link
+                    assign b_show = false
+                    if b_link != blank
+                      assign b_show = true
+                    endif
+                  endif
+                -%}
+                <span class="center-block-content" {{ block.shopify_attributes }}>
+                  {{ b_text }}
+                  {%- if b_show -%}
+                    <a href="{{ b_link | default: '#' }}" class="link pl-2">{{ b_btn }}</a>
+                  {%- endif -%}
+                </span>
+              {%- endfor -%}
+            </div>
+
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} ROW 2 (desktop): contact left | login + currency right {%- endcomment -%}
+        <div class="tb-container tb-main d-none d-lg-block">
           <div class="tb">
 
-            {%- comment -%} LEFT: line 1 = contact links, line 2 = left text {%- endcomment -%}
-            <div class="tb__left d-none d-lg-flex">
+            <div class="tb__left d-flex">
               {%- capture tb_contact -%}
                 {%- if enable_social_topbar -%}
                   <div class="topbar-block">
@@ -363,93 +491,7 @@
               {%- endif -%}
             </div>
 
-            {%- comment -%} CENTER: announcement (Rotating / Scrolling / Static) {%- endcomment -%}
-            <div class="tb__center">
-              {%- if section.blocks.size == 0 -%}
-
-                <div class="center-content-bar">
-                  <span class="center-block-content">
-                    Christmas Sale Live- Flat 25% OFF
-                    <a href="https://lumerafinejewellery.com/" class="link pl-2">Shop Now</a>
-                  </span>
-                </div>
-
-              {%- elsif announ_type == 'carousel' -%}
-
-                <div
-                  class="announcement-rotator"
-                  data-rotator-id="{{ section.id }}"
-                  data-speed="{{ rotate_speed | times: 1000 }}"
-                  data-effect="{{ section.settings.rotate_effect }}"
-                >
-                  {%- for block in section.blocks -%}
-                    <div class="announcement-rotator__item" {{ block.shopify_attributes }}>
-                      <span class="center-block-content">
-                        {{ block.settings.text }}
-                        {%- if block.settings.link != blank -%}
-                          <a href="{{ block.settings.link }}" class="link pl-2">{{ block.settings.link_text | default: 'Shop Now' }}</a>
-                        {%- endif -%}
-                      </span>
-                    </div>
-                  {%- endfor -%}
-                  {%- if section.settings.show_arrows and section.blocks.size > 1 -%}
-                    <button type="button" class="announcement-rotator__btn announcement-rotator__btn--prev" aria-label="Previous announcement">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-                    </button>
-                    <button type="button" class="announcement-rotator__btn announcement-rotator__btn--next" aria-label="Next announcement">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                  {%- endif -%}
-                </div>
-
-              {%- elsif announ_type == 'scroll' -%}
-
-                <div class="marquee-wrapper">
-                  <div class="marquee-track {% if scroll_type == 'from-left' %}is-from-left{% endif %}">
-                    {%- for i in (1..4) -%}
-                      <div class="marquee-group">
-                        {%- for block in section.blocks -%}
-                          <span class="center-block-content" {{ block.shopify_attributes }}>
-                            {%- if block.settings.image != blank -%}
-                              <img
-                                class="announcement-icon"
-                                src="{{ block.settings.image | image_url: width: 240 }}"
-                                alt="{{ block.settings.image.alt | escape }}"
-                                loading="lazy"
-                                width="{{ block.settings.image.width }}"
-                                height="{{ block.settings.image.height }}"
-                              >
-                            {%- endif -%}
-                            {{ block.settings.text }}
-                            {%- if block.settings.link != blank -%}
-                              <a href="{{ block.settings.link }}" class="link pl-2">{{ block.settings.link_text | default: 'Shop Now' }}</a>
-                            {%- endif -%}
-                          </span>
-                          <span class="announcement-{{ scroll_dot }}"></span>
-                        {%- endfor -%}
-                      </div>
-                    {%- endfor -%}
-                  </div>
-                </div>
-
-              {%- else -%}
-
-                <div class="center-content-bar">
-                  {%- for block in section.blocks -%}
-                    <span class="center-block-content" {{ block.shopify_attributes }}>
-                      {{- block.settings.text }}
-                      {%- if block.settings.link != blank -%}
-                        <a href="{{ block.settings.link }}" class="link pl-2">{{ block.settings.link_text | default: 'Shop Now' }}</a>
-                      {%- endif -%}
-                    </span>
-                  {%- endfor -%}
-                </div>
-
-              {%- endif -%}
-            </div>
-
-            {%- comment -%} RIGHT {%- endcomment -%}
-            <div class="tb__right d-none d-lg-flex">
+            <div class="tb__right d-flex">
               {%- if right_text != blank -%}
                 <div class="topbar-block d-flex align-items-center">
                   <a href="{{ right_link | default:'#' }}" class="right-custom-link d-inline-flex align-items-center">
@@ -472,6 +514,7 @@
                   ></countdown-timer>
                 </div>
               {%- endif -%}
+
               {% if enable_login_topbar %}
                 {% if shop.customer_accounts_optional or shop.customer_accounts_enabled %}
                   {% if customer %}
@@ -512,6 +555,7 @@
                   {% endif %}
                 {% endif %}
               {% endif %}
+
               {%- if enable_money_topbar and localization.available_countries.size > 1 -%}
                 <div class="d-none d-sm-flex topbar-block text-left align-items-center">
                   {% render 'localization',
@@ -535,6 +579,7 @@
 
           </div>
         </div>
+
       </div>
     </div>
   </announcement-bar>
@@ -655,17 +700,6 @@
       "label": "Select Animation"
     },
     {
-      "type": "select",
-      "id": "setwidth",
-      "label": "Full Width",
-      "default": "container",
-      "options": [
-        { "value": "container", "label": "Box" },
-        { "value": "container-fluid", "label": "Container Fluid" },
-        { "value": "full", "label": "Full" }
-      ]
-    },
-    {
       "type": "header",
       "content": "Color",
       "info": "Background, Color"
@@ -674,7 +708,7 @@
       "type": "color",
       "id": "background",
       "label": "Background",
-      "default": "#000000"
+      "default": "#063b34"
     },
     {
       "id": "gradient_bg",
@@ -688,10 +722,6 @@
       "default": "#ffffff"
     },
     {
-      "type": "header",
-      "content": "Config"
-    },
-    {
       "type": "range",
       "id": "font_size_topbar",
       "min": 10,
@@ -702,44 +732,8 @@
       "default": 14
     },
     {
-      "type": "checkbox",
-      "id": "enable_image",
-      "label": "Enable Image Currency",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_name",
-      "label": "Enable Country Name",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_money_topbar",
-      "label": "Enable Currencies Topbar",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_language_topbar",
-      "label": "Enable Language Topbar",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_social_topbar",
-      "label": "Enable Social Topbar",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_login_topbar",
-      "label": "Enable Login Topbar",
-      "default": true
-    },
-    {
       "type": "header",
-      "content": "Center Column (Announcements)"
+      "content": "Announcement (Row 1)"
     },
     {
       "type": "select",
@@ -839,6 +833,46 @@
         { "value": "from-left", "label": "From Left" },
         { "value": "from-right", "label": "From Right" }
       ]
+    },
+    {
+      "type": "header",
+      "content": "Contact / Login (Row 2, desktop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image",
+      "label": "Enable Image Currency",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_name",
+      "label": "Enable Country Name",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_money_topbar",
+      "label": "Enable Currencies Topbar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_topbar",
+      "label": "Enable Language Topbar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_social_topbar",
+      "label": "Enable Social Topbar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_login_topbar",
+      "label": "Enable Login Topbar",
+      "default": true
     },
     {
       "type": "header",
@@ -954,14 +988,42 @@
   ],
   "blocks": [
     {
-      "type": "announcement",
-      "name": "Announcement Item",
+      "type": "Item",
+      "name": "Item",
       "settings": [
         {
           "type": "image_picker",
           "id": "image",
           "label": "Icon",
-          "info": "Sirf Auto - Scrolling me use hota hai"
+          "info": "Only used with Auto - Scrolling"
+        },
+        {
+          "type": "textarea",
+          "id": "code",
+          "label": "HTML and Text",
+          "default": "Christmas Sale Live- Flat 25% OFF"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Link to"
+        }
+      ]
+    },
+    {
+      "type": "announcement",
+      "name": "Announcement Item (old)",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Icon",
+          "info": "Only used with Auto - Scrolling"
         },
         {
           "type": "text",
@@ -986,18 +1048,17 @@
   "default": {
     "blocks": [
       {
-        "type": "announcement",
+        "type": "Item",
         "settings": {
-          "text": "Christmas Sale Live- Flat 25% OFF",
-          "link_text": "Shop Now",
-          "link": "https://lumerafinejewellery.com/"
+          "code": "Christmas Sale Live- Flat 25% OFF",
+          "button_text": "Shop Now",
+          "button_link": "https://lumerafinejewellery.com/"
         }
       },
       {
-        "type": "announcement",
+        "type": "Item",
         "settings": {
-          "text": "Free shipping on all orders",
-          "link_text": "Details"
+          "code": "Receive a Free Gift Over $1000"
         }
       }
     ]
