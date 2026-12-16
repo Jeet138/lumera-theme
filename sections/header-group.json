@@ -261,7 +261,7 @@
         "enable_transparent": false,
         "hover_transparent": false,
         "enable_white": false,
-        "setwidth": "container-fluid",
+        "setwidth": "full",
         "layout_header": "logo-center-navigation-split",
         "type_sticky": "sticky-top",
         "height_header": "normal",
