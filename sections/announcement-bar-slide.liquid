@@ -4,58 +4,90 @@
     assign scroll_type = section.settings.scroll_type
     assign speed = section.settings.speed
     assign size_icon = section.settings.size_icon
+    assign rotate_speed = section.settings.rotate_speed | default: 4
+    assign letter_spacing = section.settings.letter_spacing | default: 1
   -%}
 <style>
-    .announcement-slide{
-      background:{%- if section.settings.gradient_bg != blank -%} {{ section.settings.gradient_bg }} {%- else -%} {{ section.settings.background }} {%- endif -%};
-            color:{{ section.settings.text }};
-        --color-body-text-rgb:{{ section.settings.text.red }}, {{ section.settings.text.green }}, {{ section.settings.text.blue }};
-        
-    }
-  .announcement-swiper{
-    margin-left: auto;
-    margin-right: auto;
-    position: relative;
-    overflow: hidden;
-    list-style: none;
-    padding: 0;
-    z-index: 1;
-  }
- 
-  .announcement-swiper .swiper-button-prev, .announcement-swiper .swiper-button-next{
-    background: transparent;
-    box-shadow: none;
-  }
-  .announcement-swiper .swiper-button-prev:after, .announcement-swiper .swiper-button-next:after{
+  .announcement-slide{
+    background:{%- if section.settings.gradient_bg != blank -%} {{ section.settings.gradient_bg }} {%- else -%} {{ section.settings.background }} {%- endif -%};
     color:{{ section.settings.text }};
-    font-size:14px !important;
+    --color-body-text-rgb:{{ section.settings.text.red }}, {{ section.settings.text.green }}, {{ section.settings.text.blue }};
   }
-  .announcement-swiper .rte a{
-    color:rgb(var(--color-body-text-rgb));
-    /* text-decoration-color:rgba(--color-body-text-rgb, alpha); */
-  }
-  @media(max-width:749px){
+  .announcement-slide .announcement-wrapper{ width:100%; }
 
-    .announcement-swiper{
-      overflow:inherit;
-    }
-    .announcement-swiper .swiper-button-prev{
-      left: -20px;
-    }
-    .announcement-swiper .swiper-button-next{
-      right: -20px;
-    }
+  /* ---------- Rotating text (one line at a time, changes every few seconds) ---------- */
+  .announcement-rotator{
+    position:relative;
+    display:grid;
+    align-items:center;
+    justify-items:center;
+    width:100%;
+    overflow:hidden;
+    padding:.6rem 2.75rem;
   }
-  .announcement-slide.announcement-single .swiper-button-prev,.announcement-slide.announcement-single .swiper-button-next{
-    display:none;
+  /* every message sits in the same grid cell, so the bar height never jumps */
+  .announcement-rotator__item{
+    grid-area:1 / 1;
+    width:100%;
+    margin:0;
+    text-align:center;
+    letter-spacing:{{ letter_spacing }}px;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
   }
+  .announcement-rotator__item.is-active{
+    opacity:1;
+    visibility:visible;
+    transition-delay:0s;
+  }
+  .announcement-rotator__item.is-leaving{
+    opacity:0;
+    visibility:visible;
+    transition-delay:0s;
+  }
+  .announcement-rotator__item a{
+    color:rgb(var(--color-body-text-rgb));
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  /* slide-up effect: the new message rises from below while the old one moves up and out */
+  .announcement-rotator[data-effect="slide-up"] .announcement-rotator__item{ transform:translateY(100%); }
+  .announcement-rotator[data-effect="slide-up"] .announcement-rotator__item.is-active{ transform:translateY(0); }
+  .announcement-rotator[data-effect="slide-up"] .announcement-rotator__item.is-leaving{ transform:translateY(-100%); }
+
+  .announcement-rotator__btn{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:2;
+    width:28px;
+    height:28px;
+    padding:0;
+    border:0;
+    background:transparent;
+    color:{{ section.settings.text }};
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:.8;
+  }
+  .announcement-rotator__btn:hover{ opacity:1; }
+  .announcement-rotator__btn--prev{ left:.5rem; }
+  .announcement-rotator__btn--next{ right:.5rem; }
+  .announcement-rotator__btn svg{ width:14px; height:14px; }
+  @media (prefers-reduced-motion:reduce){
+    .announcement-rotator__item{ transition:none; }
+  }
+
+  /* ---------- Auto-scrolling marquee (only used when Type = Auto - Scrolling) ---------- */
   .announcement-scroll{
     grid: auto / auto-flow max-content;
     justify-content: center;
     display: grid;
     overflow: hidden;
   }
-  
   .announcement-item{
     grid: auto / auto-flow auto 10rem;
     place-items: center;
@@ -76,8 +108,8 @@
     background-color: {{ section.settings.text }};
   }
   .announcement-item__in .image-content__image{
-      width: {{ size_icon }}px;
-    }
+    width: {{ size_icon }}px;
+  }
   .announcement-item__in .link{
     color: rgba(var(--color-body-text-rgb),1);
     text-decoration-color: rgba(var(--color-body-text-rgb),1);
@@ -85,62 +117,120 @@
 </style>
 <!-- announcement-bar-slide.liquid -->
 
-<div class="announcement-bar-carousel announcement-slide d-flex {% if section.blocks.size == 1 %} announcement-single {% endif %}" 
-      data-aos="{{ section.settings.animation }}" data-aos-duration="100" data-section-id="{{ section.id }}" data-section-type="announcementswiper">
+<div class="announcement-bar-carousel announcement-slide d-flex {% if section.blocks.size == 1 %} announcement-single {% endif %}"
+     data-aos="{{ section.settings.animation }}" data-aos-duration="100" data-section-id="{{ section.id }}"
+     data-section-type="{% if type == 'carousel' %}announcement-rotator{% else %}announcementswiper{% endif %}">
   {%- if type == 'carousel' -%}
-    <div class="announcement-wrapper container text-center ">
-      <div class="row justify-content-center">
-          <div class="col-lg-7 col-12">
-              <div class="swiper announcement-swiper announswipercol-{{ section.id }}">
-                  <div class="swiper-wrapper">
-                      {%- for block in section.blocks -%}
-                          {%- case block.type -%}
-                          {%- when 'Item' -%}
-                          <div id="{{ block.id }}" class="swiper-slide rte m-0"  {{ block.shopify_attributes }} >
-                              <div class="py-1 my-1 {{ section.settings.size_text }}">
-                              {{ block.settings.code }} 
-                              {% if block.settings.button_text != blank %} 
-                              <a class="d-inline-block px-2" href="{{ block.settings.button_link }}">{{ block.settings.button_text }}</a> 
-                              {% endif %}
-                              </div>
-                          </div>
-                          {%- endcase -%}
-                      {%- endfor -%}
-                  </div>
-                  <div class="swiper-button-prev"></div>
-                  <div class="swiper-button-next"></div>
-              </div>
-          </div>
+    <div class="announcement-wrapper container text-center">
+      <div class="announcement-rotator"
+           data-speed="{{ rotate_speed | times: 1000 }}"
+           data-effect="{{ section.settings.rotate_effect }}">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'Item' -%}
+            <div class="announcement-rotator__item rte {{ section.settings.size_text }}" {{ block.shopify_attributes }}>
+              {{ block.settings.code }}
+              {%- if block.settings.button_text != blank -%}
+                <a class="d-inline-block px-2" href="{{ block.settings.button_link }}">{{ block.settings.button_text }}</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if section.settings.show_arrows and section.blocks.size > 1 -%}
+          <button type="button" class="announcement-rotator__btn announcement-rotator__btn--prev" aria-label="Previous announcement">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button type="button" class="announcement-rotator__btn announcement-rotator__btn--next" aria-label="Next announcement">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        {%- endif -%}
       </div>
     </div>
   {%- else -%}
     <div class="announcement-wrapper announcement-scroll py-2">
       {%- for i in (1..10) -%}
-        <span class="announcement-item  {% if scroll_type == 'from-left' %} anim-loop-left {% else %} anim-loop-right {% endif %}">
+        <span class="announcement-item {% if scroll_type == 'from-left' %} anim-loop-left {% else %} anim-loop-right {% endif %}">
         {%- for block in section.blocks -%}
-              <span class="announcement-item__in {{ section.settings.size_text }} d-flex align-items-center">
-              {% if block.settings.image != blank %}
-                <img class="image-content__image mr-2"
-                  src="{{ block.settings.image | image_url: width: 240 }}"
-                  alt="{{ block.settings.image.alt | escape }}"
-                  loading="lazy"
-                  width="{{ block.settings.image.width }}"
-                  height="{{ block.settings.image.height }}">
-              {% endif %}  
-              {{ block.settings.code }} 
-                {% if block.settings.button_text != blank %} 
-                <a class="d-inline-block px-2 link" href="{{ block.settings.button_link }}">
-                  {{ block.settings.button_text }}</a> 
-                {% endif %} 
-              </span>
-              <span class="announcement-{{ section.settings.scroll_dot }}"></span>
+          <span class="announcement-item__in {{ section.settings.size_text }} d-flex align-items-center">
+            {% if block.settings.image != blank %}
+              <img class="image-content__image mr-2"
+                src="{{ block.settings.image | image_url: width: 240 }}"
+                alt="{{ block.settings.image.alt | escape }}"
+                loading="lazy"
+                width="{{ block.settings.image.width }}"
+                height="{{ block.settings.image.height }}">
+            {% endif %}
+            {{ block.settings.code }}
+            {% if block.settings.button_text != blank %}
+              <a class="d-inline-block px-2 link" href="{{ block.settings.button_link }}">
+                {{ block.settings.button_text }}</a>
+            {% endif %}
+          </span>
+          <span class="announcement-{{ section.settings.scroll_dot }}"></span>
         {%- endfor -%}
-      </span>
-    {%- endfor -%}
+        </span>
+      {%- endfor -%}
     </div>
   {%- endif -%}
-  
 </div>
+
+{%- if type == 'carousel' -%}
+<script>
+(function () {
+  var section = document.querySelector('[data-section-id="{{ section.id }}"]');
+  if (!section) return;
+  var box = section.querySelector('.announcement-rotator');
+  if (!box) return;
+
+  var items = [].slice.call(box.querySelectorAll('.announcement-rotator__item'));
+  if (!items.length) return;
+  items[0].classList.add('is-active');
+  if (items.length < 2) return;
+
+  var delay = parseInt(box.getAttribute('data-speed'), 10) || 4000;
+  var index = 0, timer = null, hovering = false;
+
+  /* Show message number n (wraps around). The old message gets "is-leaving" briefly so it can animate out. */
+  function show(n) {
+    n = (n + items.length) % items.length;
+    if (n === index) return;
+    var prev = items[index];
+    prev.classList.remove('is-active');
+    prev.classList.add('is-leaving');
+    setTimeout(function () { prev.classList.remove('is-leaving'); }, 700);
+    index = n;
+    items[index].classList.add('is-active');
+  }
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function start() {
+    stop();
+    timer = setInterval(function () {
+      if (!hovering && !document.hidden) show(index + 1);
+    }, delay);
+  }
+
+  /* Pause while the mouse is over the bar so the text can be read / the link clicked */
+  box.addEventListener('mouseenter', function () { hovering = true; });
+  box.addEventListener('mouseleave', function () { hovering = false; });
+
+  var prevBtn = box.querySelector('.announcement-rotator__btn--prev');
+  var nextBtn = box.querySelector('.announcement-rotator__btn--next');
+  if (prevBtn) prevBtn.addEventListener('click', function () { show(index - 1); start(); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { show(index + 1); start(); });
+
+  /* Theme editor: when a block is selected, show it and pause the rotation */
+  document.addEventListener('shopify:block:select', function (e) {
+    var i = items.indexOf(e.target);
+    if (i > -1) { stop(); show(i); }
+  });
+  document.addEventListener('shopify:block:deselect', function (e) {
+    if (items.indexOf(e.target) > -1) start();
+  });
+
+  start();
+})();
+</script>
+{%- endif -%}
 
 {%- endif -%}
 {% schema %}
@@ -158,118 +248,34 @@
       "type": "select",
       "id": "animation",
       "options": [
-        {
-          "value": "",
-          "label": "None"
-        },
-        {
-          "value": "fade",
-          "label": "Fade"
-        },
-        {
-          "value": "fade-up",
-          "label": "Fade Up"
-        },
-        {
-          "value": "fade-down",
-          "label": "Fade Down"
-        },
-        {
-          "value": "fade-left",
-          "label": "Fade Left"
-        },
-        {
-          "value": "fade-right",
-          "label": "Fade Right"
-        },
-        {
-          "value": "fade-up-right",
-          "label": "Fade Up Right"
-        },
-        {
-          "value": "fade-up-left",
-          "label": "Fade Up Left"
-        },
-        {
-          "value": "fade-down-right",
-          "label": "Fade Down Right"
-        },
-        {
-          "value": "fade-down-left",
-          "label": "Fade Down Left"
-        },
-        {
-          "value": "flip-up",
-          "label": "Flip Up"
-        },
-        {
-          "value": "flip-down",
-          "label": "Flip Down"
-        },
-        {
-          "value": "flip-left",
-          "label": "Flip Left"
-        },
-        {
-          "value": "flip-right",
-          "label": "Flip Right"
-        },
-        {
-          "value": "slide-up",
-          "label": "Slide Up"
-        },
-        {
-          "value": "slide-down",
-          "label": "Slide Down"
-        },
-        {
-          "value": "slide-left",
-          "label": "Slide Left"
-        },
-        {
-          "value": "slide-right",
-          "label": "Slide Right"
-        },
-        {
-          "value": "zoom-in",
-          "label": "Zoom In"
-        },
-        {
-          "value": "zoom-in-up",
-          "label": "Zoom In Up"
-        },
-        {
-          "value": "zoom-in-down",
-          "label": "Zoom In Down"
-        },
-        {
-          "value": "zoom-in-left",
-          "label": "Zoom In Left"
-        },
-        {
-          "value": "zoom-in-right",
-          "label": "Zoom In Right"
-        },
-        {
-          "value": "zoom-out",
-          "label": "Zoom Out"
-        },
-        {
-          "value": "zoom-out-up",
-          "label": "Zoom Out Up"
-        },
-        {
-          "value": "zoom-out-down",
-          "label": "Zoom Out Down"
-        },
-        {
-          "value": "zoom-out-left",
-          "label": "Zoom Out Feft"
-        },
-        {
-          "value": "zoom-out-right",
-          "label": "Zoom Out Right"
-        }
+        { "value": "", "label": "None" },
+        { "value": "fade", "label": "Fade" },
+        { "value": "fade-up", "label": "Fade Up" },
+        { "value": "fade-down", "label": "Fade Down" },
+        { "value": "fade-left", "label": "Fade Left" },
+        { "value": "fade-right", "label": "Fade Right" },
+        { "value": "fade-up-right", "label": "Fade Up Right" },
+        { "value": "fade-up-left", "label": "Fade Up Left" },
+        { "value": "fade-down-right", "label": "Fade Down Right" },
+        { "value": "fade-down-left", "label": "Fade Down Left" },
+        { "value": "flip-up", "label": "Flip Up" },
+        { "value": "flip-down", "label": "Flip Down" },
+        { "value": "flip-left", "label": "Flip Left" },
+        { "value": "flip-right", "label": "Flip Right" },
+        { "value": "slide-up", "label": "Slide Up" },
+        { "value": "slide-down", "label": "Slide Down" },
+        { "value": "slide-left", "label": "Slide Left" },
+        { "value": "slide-right", "label": "Slide Right" },
+        { "value": "zoom-in", "label": "Zoom In" },
+        { "value": "zoom-in-up", "label": "Zoom In Up" },
+        { "value": "zoom-in-down", "label": "Zoom In Down" },
+        { "value": "zoom-in-left", "label": "Zoom In Left" },
+        { "value": "zoom-in-right", "label": "Zoom In Right" },
+        { "value": "zoom-out", "label": "Zoom Out" },
+        { "value": "zoom-out-up", "label": "Zoom Out Up" },
+        { "value": "zoom-out-down", "label": "Zoom Out Down" },
+        { "value": "zoom-out-left", "label": "Zoom Out Left" },
+        { "value": "zoom-out-right", "label": "Zoom Out Right" }
       ],
       "label": "Select Animation"
     },
@@ -277,54 +283,75 @@
       "type": "select",
       "id": "size_text",
       "options": [
-        {
-          "value": "small",
-          "label": "Small"
-        },
-        {
-          "value": "normal",
-          "label": "Normal"
-        }
+        { "value": "small", "label": "Small" },
+        { "value": "normal", "label": "Normal" }
       ],
       "label": "Text Size"
     },
     {
       "type": "select",
       "id": "announ_type",
+      "default": "carousel",
       "options": [
-        {
-          "value": "carousel",
-          "label": "Carousel"
-        },
-        {
-          "value": "scroll",
-          "label": "Auto - Scrolling"
-        }
+        { "value": "carousel", "label": "Rotating text (changes every few seconds)" },
+        { "value": "scroll", "label": "Auto - Scrolling" }
       ],
       "label": "Type"
+    },
+    {
+      "type": "header",
+      "content": "Rotating text",
+      "info": "These settings only work with Type = Rotating text"
+    },
+    {
+      "type": "range",
+      "id": "rotate_speed",
+      "label": "Change text every",
+      "unit": "s",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "rotate_effect",
+      "label": "Change effect",
+      "default": "fade",
+      "options": [
+        { "value": "fade", "label": "Fade" },
+        { "value": "slide-up", "label": "Slide up" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "label": "Letter spacing",
+      "unit": "px",
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "default": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show previous / next arrows",
+      "default": false
     },
     {
       "type": "header",
       "content": "Auto - Scrolling",
       "info": "This config only work with Auto - Scrolling"
     },
-     {
+    {
       "type": "select",
       "id": "scroll_dot",
       "default": "dot",
       "options": [
-        {
-          "value": "dot",
-          "label": "Dot"
-        },
-        {
-          "value": "line",
-          "label": "Line"
-        },
-        {
-          "value": "none",
-          "label": "None"
-        }
+        { "value": "dot", "label": "Dot" },
+        { "value": "line", "label": "Line" },
+        { "value": "none", "label": "None" }
       ],
       "label": "Dot,Line"
     },
@@ -354,14 +381,8 @@
       "id": "scroll_type",
       "default": "from-right",
       "options": [
-        {
-          "value": "from-left",
-          "label": "From Left"
-        },
-        {
-          "value": "from-right",
-          "label": "From Right"
-        }
+        { "value": "from-left", "label": "From Left" },
+        { "value": "from-right", "label": "From Right" }
       ],
       "label": "Scroll Animation",
       "info": "Auto - Scrolling"
@@ -375,7 +396,7 @@
       "type": "color",
       "id": "background",
       "label": "Background",
-      "default": "#000000"
+      "default": "#2d2d58"
     },
     {
       "id": "gradient_bg",
@@ -397,19 +418,19 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Icon"
+          "label": "Icon",
+          "info": "Only used with Auto - Scrolling"
         },
         {
           "type": "textarea",
           "id": "code",
           "label": "HTML and Text",
-          "default": "Use HTML to format your text so it can be easily read."
+          "default": "Enjoy Free Shipping On Orders Above $1,999"
         },
         {
           "type": "text",
           "id": "button_text",
-          "label": "Button",
-          "default": "Shop Now"
+          "label": "Button"
         },
         {
           "type": "url",
