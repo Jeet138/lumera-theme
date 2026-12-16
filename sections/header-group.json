@@ -35,6 +35,7 @@
         "item_3TJVCY",
         "item_rL98qW"
       ],
+      "disabled": true,
       "custom_css": [
         ".announcement-item__in {text-transform: uppercase;}"
       ],
@@ -96,7 +97,15 @@
         "enable_language_topbar": false,
         "enable_social_topbar": false,
         "enable_login_topbar": true,
-        "enable_marquee": true,
+        "announ_type": "carousel",
+        "rotate_speed": 4,
+        "rotate_effect": "fade",
+        "letter_spacing": 0,
+        "show_arrows": false,
+        "scroll_dot": "dot",
+        "size_icon": 24,
+        "speed": 14,
+        "scroll_type": "from-right",
         "left_icon": "",
         "left_text": "Worldwide Delivery | Free Shipping | 30-Day Easy Returns",
         "left_link": "#",
