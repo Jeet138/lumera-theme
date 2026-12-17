@@ -1151,10 +1151,10 @@
 </div>
 {%- if collection.handle == 'ready-to-ship' -%}
   <style>
-   /* Diagonal corner ribbon (top-left of product image) */
+ /* Diagonal corner ribbon (top-right of product image) */
 .rts-ribbon {
   position: absolute;
-  left: 0;
+  right: 0;
   top: 0;
   width: 110px;
   height: 110px;
@@ -1165,7 +1165,7 @@
 
 .rts-ribbon span {
   position: absolute;
-  left: -40px;
+  right: -40px;
   top: 22px;
   width: 160px;
   padding: 6px 0;
@@ -1176,13 +1176,13 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.3px;
-  transform: rotate(-45deg);
+  transform: rotate(45deg);
   transform-origin: center;
 }
 
 @media (max-width: 749px) {
   .rts-ribbon { width: 85px; height: 85px; }
-  .rts-ribbon span { left: -34px; top: 16px; width: 125px; font-size: 10px; padding: 4px 0; }
+  .rts-ribbon span { right: -34px; top: 16px; width: 125px; font-size: 10px; padding: 4px 0; }
 }
   </style>
 
