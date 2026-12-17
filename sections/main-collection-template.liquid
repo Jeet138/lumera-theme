@@ -1151,39 +1151,39 @@
 </div>
 {%- if collection.handle == 'ready-to-ship' -%}
   <style>
-    /* Diagonal corner ribbon (bottom-right of product image) */
-    .rts-ribbon {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 120px;
-      height: 120px;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 5;
-    }
+   /* Diagonal corner ribbon (top-left of product image) */
+.rts-ribbon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 110px;
+  height: 110px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
 
-    .rts-ribbon span {
-      position: absolute;
-      right: -38px;
-      bottom: 22px;
-      width: 170px;
-      padding: 6px 0;
-      text-align: center;
-      background: #2b2a6b; /* change to your brand color */
-      color: #fff;
-      font-family: Georgia, serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      transform: rotate(-45deg);
-      transform-origin: center;
-    }
+.rts-ribbon span {
+  position: absolute;
+  left: -40px;
+  top: 22px;
+  width: 160px;
+  padding: 6px 0;
+  text-align: center;
+  background: #0b3d2e; /* dark green */
+  color: #fff;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  transform: rotate(-45deg);
+  transform-origin: center;
+}
 
-    @media (max-width: 749px) {
-      .rts-ribbon { width: 90px; height: 90px; }
-      .rts-ribbon span { right: -32px; bottom: 16px; width: 130px; font-size: 10px; padding: 4px 0; }
-    }
+@media (max-width: 749px) {
+  .rts-ribbon { width: 85px; height: 85px; }
+  .rts-ribbon span { left: -34px; top: 16px; width: 125px; font-size: 10px; padding: 4px 0; }
+}
   </style>
 
   <script>
