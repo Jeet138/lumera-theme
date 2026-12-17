@@ -1149,7 +1149,91 @@
     </div>
   </div>
 </div>
+{%- if collection.handle == 'ready-to-ship' -%}
+  <style>
+    /* Diagonal corner ribbon (bottom-right of product image) */
+    .rts-ribbon {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 120px;
+      height: 120px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
 
+    .rts-ribbon span {
+      position: absolute;
+      right: -38px;
+      bottom: 22px;
+      width: 170px;
+      padding: 6px 0;
+      text-align: center;
+      background: #2b2a6b; /* change to your brand color */
+      color: #fff;
+      font-family: Georgia, serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      transform: rotate(-45deg);
+      transform-origin: center;
+    }
+
+    @media (max-width: 749px) {
+      .rts-ribbon { width: 90px; height: 90px; }
+      .rts-ribbon span { right: -32px; bottom: 16px; width: 130px; font-size: 10px; padding: 4px 0; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      function addRibbons() {
+        var items = document.querySelectorAll('#ProductGridContainer .product-grid > li');
+
+        items.forEach(function (li) {
+          if (li.querySelector('.rts-ribbon')) return;
+
+          var img = li.querySelector('img');
+          if (!img) return;
+
+          // Use the image wrapper as the positioning host
+          var host = img.parentElement;
+          if (host && host.tagName === 'PICTURE') host = host.parentElement;
+          if (!host) return;
+
+          if (window.getComputedStyle(host).position === 'static') {
+            host.style.position = 'relative';
+          }
+          host.style.overflow = 'hidden';
+
+          var ribbon = document.createElement('span');
+          ribbon.className = 'rts-ribbon';
+          ribbon.innerHTML = '<span>Ready To Ship</span>';
+          host.appendChild(ribbon);
+        });
+      }
+
+      function init() {
+        addRibbons();
+
+        // Re-run for products loaded later (infinite scroll / AJAX filters)
+        var container = document.getElementById('ProductGridContainer');
+        if (container) {
+          new MutationObserver(addRibbons).observe(container, { childList: true, subtree: true });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      document.addEventListener('shopify:section:load', init);
+    })();
+  </script>
+{%- endif -%}
 {% javascript %}
   (function () {
     window.removeDuplicateCollectionProducts = function () {
