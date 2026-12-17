@@ -370,62 +370,30 @@
     .slideshow:not(.slick-initialized) .slideshow__slide:first-child .slideshow__subtitle,
     .slideshow:not(.slick-initialized) .slideshow__slide:first-child .slideshow__btn{ transform: none !important; }
 
-    /* ===== Offer code copy box ===== */
+    /* ===== Offer code (plain selectable text) ===== */
     .slideshow__text-wrap--desktop .offer-code-box{
-      pointer-events: auto;
+      pointer-events: auto;      /* allow mouse selection over the banner */
       display: flex;
-      align-items: center;
-      gap: 12px;
       margin: 18px 0 20px;
       position: relative;
       z-index: 6;
+      cursor: text;
+      -webkit-user-select: text;
+      user-select: text;         /* use "all" to select the whole code with one click */
     }
-    .offer-code-label{
-      font-size: 16px;
+    .offer-code-line{
+      margin: 0;
+      color: var(--oc-color);
+      font-size: 22px;
+      line-height: 1.4;
       font-weight: 600;
-      color: var(--oc-color);
+      -webkit-user-select: text;
+      user-select: text;
     }
-    .offer-code-btn{
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 18px;
-      border: 2px dashed var(--oc-color);
-      background: var(--oc-bg);
-      color: var(--oc-color);
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      cursor: pointer;
-      border-radius: 4px;
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-    .offer-code-btn:hover{
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,.2);
-    }
-    .offer-code-copied{
-      position: absolute;
-      top: -30px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #000;
-      color: #fff;
-      font-size: 12px;
-      letter-spacing: 0;
-      padding: 4px 10px;
-      border-radius: 3px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .25s;
-      white-space: nowrap;
-    }
-    .offer-code-btn.is-copied .offer-code-copied{ opacity: 1; }
+    .offer-code-text{ font-weight: 700; letter-spacing: 2px; }
     @media (max-width:749px){
-      .offer-code-box{ gap: 8px; margin: 10px 0; }
-      .offer-code-label{ font-size: 13px; }
-      .offer-code-btn{ padding: 7px 12px; font-size: 14px; }
+      .offer-code-box{ margin: 10px 0; cursor: text; -webkit-user-select: text; user-select: text; }
+      .offer-code-line{ font-size: 16px; }
     }
   </style>
   <!-- slideshow-1.liquid -->
@@ -785,25 +753,13 @@
                         endcase
                       -%}
 
-                      {%- comment -%} OFFER CODE (click to copy) {%- endcomment -%}
+                      {%- comment -%} OFFER CODE (plain selectable text) {%- endcomment -%}
                       {%- if block.settings.offer_code != blank -%}
-                        <div
-                          class="offer-code-box {{ align }}"
-                          style="--oc-color:{{ block.settings.offer_code_color }};--oc-bg:{{ block.settings.offer_code_bg }};"
-                        >
-                          {%- if block.settings.offer_code_label != blank -%}
-                            <span class="offer-code-label">{{ block.settings.offer_code_label }}</span>
-                          {%- endif -%}
-                          <button
-                            type="button"
-                            class="offer-code-btn"
-                            data-code="{{ block.settings.offer_code | escape }}"
-                            aria-label="Copy offer code {{ block.settings.offer_code | escape }}"
-                          >
+                        <div class="offer-code-box {{ align }}" style="--oc-color:{{ block.settings.offer_code_color }};">
+                          <p class="offer-code-line">
+                            {%- if block.settings.offer_code_label != blank -%}<span class="offer-code-label">{{ block.settings.offer_code_label }}</span> {% endif -%}
                             <span class="offer-code-text">{{ block.settings.offer_code }}</span>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                            <span class="offer-code-copied">Copied!</span>
-                          </button>
+                          </p>
                         </div>
                       {%- endif -%}
 
@@ -891,25 +847,13 @@
                     </div>
                   {%- endunless -%}
 
-                  {%- comment -%} OFFER CODE (mobile text area, click to copy) {%- endcomment -%}
+                  {%- comment -%} OFFER CODE (mobile text area, plain selectable text) {%- endcomment -%}
                   {%- if block.settings.offer_code != blank -%}
-                    <div
-                      class="offer-code-box justify-content-center"
-                      style="--oc-color:{{ block.settings.offer_code_color }};--oc-bg:{{ block.settings.offer_code_bg }};"
-                    >
-                      {%- if block.settings.offer_code_label != blank -%}
-                        <span class="offer-code-label">{{ block.settings.offer_code_label }}</span>
-                      {%- endif -%}
-                      <button
-                        type="button"
-                        class="offer-code-btn"
-                        data-code="{{ block.settings.offer_code | escape }}"
-                        aria-label="Copy offer code {{ block.settings.offer_code | escape }}"
-                      >
+                    <div class="offer-code-box justify-content-center" style="--oc-color:{{ block.settings.offer_code_color }};">
+                      <p class="offer-code-line">
+                        {%- if block.settings.offer_code_label != blank -%}<span class="offer-code-label">{{ block.settings.offer_code_label }}</span> {% endif -%}
                         <span class="offer-code-text">{{ block.settings.offer_code }}</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <span class="offer-code-copied">Copied!</span>
-                      </button>
+                      </p>
                     </div>
                   {%- endif -%}
 
@@ -951,36 +895,16 @@
 {%- endif -%}
 
 <script>
-  // Copy offer code to clipboard on click (bound once, even if the section re-renders)
+  // Let people select/copy the offer text: stop slick drag/swipe when pressing on it
   (function () {
-    if (window.__offerCodeCopyBound) return;
-    window.__offerCodeCopyBound = true;
-
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest('.offer-code-btn');
-      if (!btn) return;
-      e.preventDefault();
-      e.stopPropagation();
-      var code = btn.getAttribute('data-code');
-
-      function done() {
-        btn.classList.add('is-copied');
-        setTimeout(function () { btn.classList.remove('is-copied'); }, 1500);
-      }
-
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(code).then(done).catch(function () {});
-      } else {
-        // Fallback for older browsers
-        var ta = document.createElement('textarea');
-        ta.value = code;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); done(); } catch (err) {}
-        document.body.removeChild(ta);
-      }
+    if (window.__offerCodeSelectBound) return;
+    window.__offerCodeSelectBound = true;
+    ['mousedown', 'touchstart'].forEach(function (evt) {
+      document.addEventListener(evt, function (e) {
+        if (e.target.closest && e.target.closest('.offer-code-box')) {
+          e.stopPropagation(); // no preventDefault, so native text selection still works
+        }
+      }, true);
     });
   })();
 </script>
@@ -1445,12 +1369,6 @@
           "id": "offer_code_color",
           "label": "Offer code text color",
           "default": "#7a0a0a"
-        },
-        {
-          "type": "color",
-          "id": "offer_code_bg",
-          "label": "Offer code background",
-          "default": "#ffffff"
         },
         {
           "type": "header",
