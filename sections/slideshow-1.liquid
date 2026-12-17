@@ -707,7 +707,8 @@
               <div class="slideshow__text-wrap slideshow__text-wrap--desktop">
                 <div class="slideshow__text-content slideshow__text-content--vertical-{{ text_vertical_alignment }} text-{{ text_horizontal_alignment }}">
                   <div class="{{ section.settings.setwidth }}">
-                    <div class="d-inline-block text-{% if text_horizontal_alignment == 'right' %}left{% else %}{{ text_horizontal_alignment }}{% endif %}">
+                    <div class="d-inline-block text-{% if text_horizontal_alignment == 'right' %}left{% else %}{{ text_horizontal_alignment }}{% endif %}" margin-top: 529px;
+    margin-right: 737px; >
                       <ul class="list-unstyled">
                         {%- unless block.settings.slide_toptitle == blank -%}
                           <li class="mb-3">
