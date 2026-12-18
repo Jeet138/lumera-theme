@@ -707,10 +707,13 @@
               <div class="slideshow__text-wrap slideshow__text-wrap--desktop">
                 <div class="slideshow__text-content slideshow__text-content--vertical-{{ text_vertical_alignment }} text-{{ text_horizontal_alignment }}">
                   <div class="{{ section.settings.setwidth }}">
-                    <div class="d-inline-block text-{% if text_horizontal_alignment == 'right' %}left{% else %}{{ text_horizontal_alignment }}{% endif %}" style="
-    margin-top: 529px;
-    margin-right: 737px;
-"  >
+                    <div
+                      class="d-inline-block text-{% if text_horizontal_alignment == 'right' %}left{% else %}{{ text_horizontal_alignment }}{% endif %}"
+                      style="
+                        margin-top: 529px;
+                        margin-right: 737px;
+                      "
+                    >
                       <ul class="list-unstyled">
                         {%- unless block.settings.slide_toptitle == blank -%}
                           <li class="mb-3">
@@ -758,9 +761,14 @@
 
                       {%- comment -%} OFFER CODE (plain selectable text) {%- endcomment -%}
                       {%- if block.settings.offer_code != blank -%}
-                        <div class="offer-code-box {{ align }}" style="--oc-color:{{ block.settings.offer_code_color }};">
+                        <div
+                          class="offer-code-box {{ align }}"
+                          style="--oc-color:{{ block.settings.offer_code_color }};"
+                        >
                           <p class="offer-code-line">
-                            {%- if block.settings.offer_code_label != blank -%}<span class="offer-code-label">{{ block.settings.offer_code_label }}</span> {% endif -%}
+                            {%- if block.settings.offer_code_label != blank -%}
+                              <span class="offer-code-label">{{ block.settings.offer_code_label }}</span>
+                            {% endif -%}
                             <span class="offer-code-text">{{ block.settings.offer_code }}</span>
                           </p>
                         </div>
@@ -797,7 +805,7 @@
             </div>
           {%- endfor -%}
         </div>
-          {% render 'christmas-slider-effect' %}
+        {% render 'christmas-slider-effect' %}
       </div>
 
       {%- unless section.settings.slideshow_mobile -%}
@@ -852,9 +860,14 @@
 
                   {%- comment -%} OFFER CODE (mobile text area, plain selectable text) {%- endcomment -%}
                   {%- if block.settings.offer_code != blank -%}
-                    <div class="offer-code-box justify-content-center" style="--oc-color:{{ block.settings.offer_code_color }};">
+                    <div
+                      class="offer-code-box justify-content-center"
+                      style="--oc-color:{{ block.settings.offer_code_color }};"
+                    >
                       <p class="offer-code-line">
-                        {%- if block.settings.offer_code_label != blank -%}<span class="offer-code-label">{{ block.settings.offer_code_label }}</span> {% endif -%}
+                        {%- if block.settings.offer_code_label != blank -%}
+                          <span class="offer-code-label">{{ block.settings.offer_code_label }}</span>
+                        {% endif -%}
                         <span class="offer-code-text">{{ block.settings.offer_code }}</span>
                       </p>
                     </div>
@@ -903,11 +916,15 @@
     if (window.__offerCodeSelectBound) return;
     window.__offerCodeSelectBound = true;
     ['mousedown', 'touchstart'].forEach(function (evt) {
-      document.addEventListener(evt, function (e) {
-        if (e.target.closest && e.target.closest('.offer-code-box')) {
-          e.stopPropagation(); // no preventDefault, so native text selection still works
-        }
-      }, true);
+      document.addEventListener(
+        evt,
+        function (e) {
+          if (e.target.closest && e.target.closest('.offer-code-box')) {
+            e.stopPropagation(); // no preventDefault, so native text selection still works
+          }
+        },
+        true
+      );
     });
   })();
 </script>
