@@ -1,27 +1,55 @@
-{%- comment -%} Estimated dispatch: today + 14 days to today + 21 days {%- endcomment -%}
+{%- comment -%}
+  Ready-to-ship collection products: 2-3 days
+  All other products: 2-3 weeks
+{%- endcomment -%}
+{%- assign is_ready_to_ship = false -%}
+{%- for c in product.collections -%}
+  {%- if c.handle == 'ready-to-ship' -%}
+    {%- assign is_ready_to_ship = true -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+
 {%- assign now_ts = 'now' | date: '%s' | plus: 0 -%}
-{%- assign dispatch_from = now_ts | plus: 1209600 | date: '%b %-d, %Y' -%}
-{%- assign dispatch_to = now_ts | plus: 1814400 | date: '%b %-d, %Y' -%}
+
+{%- if is_ready_to_ship -%}
+  {%- assign dispatch_label = '2-3 Days' -%}
+  {%- assign dispatch_from = now_ts | plus: 172800 | date: '%b %-d, %Y' -%}
+  {%- assign dispatch_to = now_ts | plus: 259200 | date: '%b %-d, %Y' -%}
+{%- else -%}
+  {%- assign dispatch_label = '2-3 Weeks' -%}
+  {%- assign dispatch_from = now_ts | plus: 1209600 | date: '%b %-d, %Y' -%}
+  {%- assign dispatch_to = now_ts | plus: 1814400 | date: '%b %-d, %Y' -%}
+{%- endif -%}
 
 <div class="estimate-dispatch">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>
     <circle cx="12" cy="10" r="2.5"/>
   </svg>
-  <span>Estimate Dispatch : 2-3 Weeks, Est ({{ dispatch_from }} to {{ dispatch_to }})</span>
+  <span>Estimate Dispatch : {{ dispatch_label }}, Est ({{ dispatch_from }} to {{ dispatch_to }})</span>
 </div>
 
 <style>
   .estimate-dispatch{
     display: flex;
-    align-items: center;
-    gap: 10px;
+    align-items: center;      /* icon and text on the same center line */
+    gap: 10px;                /* space between icon and text */
     margin: 16px 0;
     padding: 12px 0;
     border-top: 1px solid #e5e5e5;
     border-bottom: 1px solid #e5e5e5;
     font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: 0.3px;
     color: #333;
   }
-  .estimate-dispatch svg{ flex-shrink: 0; }
+  .estimate-dispatch svg{
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    stroke-width: 1.6;        /* thin line like the reference */
+    position: relative;
+    top: 0;                   /* use 1px / -1px to nudge the icon down / up */
+  }
 </style>
