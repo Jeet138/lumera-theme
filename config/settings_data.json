@@ -525,7 +525,7 @@
             "settings": {
               "enable_video": true,
               "video_hosted": "",
-              "image": "shopify://shop_images/holiday_banner_1500x722_a747a7e4-ff52-4148-a4b4-b069827a8c9c.webp",
+              "image": "shopify://shop_images/Flat_25_Off__Holiday_Collection.png",
               "image_mobile": "shopify://shop_images/holiday_mobile_banner_941x1672_68138e41-6920-4574-8200-95945d416db3.png",
               "banner_link": "shopify://collections/engagement-ring",
               "alignment": "center center",
@@ -539,7 +539,7 @@
               "margin_title": 0.5,
               "slide_toptitle_color": "#000000",
               "slide_title": "plus 10% coupon code",
-              "slide_title_color": "#7A0A0A",
+              "slide_title_color": "#7a0a0a",
               "subheading": "",
               "subheading_color": "#042e08",
               "offer_code": "CHRIST10 FOR EXTRA DISCOUNT",
