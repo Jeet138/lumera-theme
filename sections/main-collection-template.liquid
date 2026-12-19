@@ -1063,36 +1063,44 @@
               {% endif %}
             "
           >
-            {%- assign visible_product_count = 0 -%}
+           {%- assign visible_product_count = 0 -%}
 
-            {%- for product in collection.products -%}
-              {%- assign is_premium_product = false -%}
+{%- for product in collection.products -%}
+  {%- assign is_premium_product = false -%}
 
-              {%- for product_collection in product.collections -%}
-                {%- if product_collection.handle == 'home-page-all' -%}
-                  {%- assign is_premium_product = true -%}
-                  {%- break -%}
-                {%- endif -%}
-              {%- endfor -%}
+  {%- for product_collection in product.collections -%}
+    {%- if product_collection.handle == 'home-page-all' -%}
+      {%- assign is_premium_product = true -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
 
-              {%- unless is_premium_product and collection.handle != 'home-page-all' and customer == null -%}
-                <li class="grid__item {{ gridProduct }}" data-product-id="{{ product.id }}">
-                  {%- liquid
-                    assign enable_edit_item = section.settings.enable_edit_item
-                    assign select_item = section.settings.select_item
-                  -%}
+  {%- comment -%} Hide Ready to Ship products inside the Engagement Ring collection {%- endcomment -%}
+  {%- assign hide_ready_to_ship = false -%}
+  {%- if collection.handle == 'engagement-ring' and product.tags contains 'Ready to Ship' -%}
+    {%- assign hide_ready_to_ship = true -%}
+  {%- endif -%}
 
-                  {%- render 'product-card',
-                    product: product,
-                    size_image_grid: size_image_grid,
-                    cover_contain: cover_contain,
-                    enable_edit_item: enable_edit_item,
-                    select_item: select_item,
-                    collection: collection
-                  -%}
-                </li>
-              {%- endunless -%}
-            {%- endfor -%}
+  {%- unless hide_ready_to_ship -%}
+    {%- unless is_premium_product and collection.handle != 'home-page-all' and customer == null -%}
+      <li class="grid__item {{ gridProduct }}" data-product-id="{{ product.id }}">
+        {%- liquid
+          assign enable_edit_item = section.settings.enable_edit_item
+          assign select_item = section.settings.select_item
+        -%}
+
+        {%- render 'product-card',
+          product: product,
+          size_image_grid: size_image_grid,
+          cover_contain: cover_contain,
+          enable_edit_item: enable_edit_item,
+          select_item: select_item,
+          collection: collection
+        -%}
+      </li>
+    {%- endunless -%}
+  {%- endunless -%}
+{%- endfor -%}
           </ul>
           {% case type_pagi %}
             {% when 'click' %}
