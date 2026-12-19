@@ -3,8 +3,8 @@
     assign rotate = section.settings.autorotate
     assign dot = section.settings.slide_dot
     assign mobile_height_class = section.settings.slideshow_height_mobile | default: '500'
-    assign desktop_widths = '750,1100,1500,1920' | split: ','
-    assign mobile_widths = '375,550,750,1100' | split: ','
+    assign desktop_widths = '750,1100,1500,1920,2400' | split: ','
+    assign mobile_widths = '375,550,750,1100,1500' | split: ','
   -%}
   <style>
     :root{
@@ -89,7 +89,11 @@
       left: 0;
       height: 100%;
       width: 100%;
+      max-width: none;
       object-fit: cover;
+      /* Prevent theme animations (scale-in etc.) from resampling the image */
+      transform: none !important;
+      image-rendering: auto;
     }
     .video-slideshow{ position: absolute; top: 0; left: 0; height: 100%; width: 100%; z-index: 1; }
     .video-slideshow video{ height: 100%; width: 100%; object-fit: cover; }
@@ -352,7 +356,7 @@
       .slideshow .slideshow__text-wrap{ z-index: 6; }
     }
 
-    /* iPhone / slow load fix: text AOS ya slick ke bharose na rahe */
+    /* iPhone / slow load fix: do not depend on AOS or slick for the text */
     @media only screen and (max-width: 749px){
       .slideshow__text-wrap--desktop [data-aos]{
         opacity: 1 !important;
@@ -422,7 +426,7 @@
         aria-describedby="slideshow-info"
         tabindex="-1"
       >
-        {%- comment -%} Button styles: slider ke bahar, ek hi baar (desktop + mobile dono ke liye) {%- endcomment -%}
+        {%- comment -%} Button styles: output once, outside the slider (used by desktop + mobile) {%- endcomment -%}
         {%- for block in section.blocks -%}
           {%- liquid
             assign show_btn_1 = false
@@ -585,7 +589,7 @@
                   </div>
                 </div>
               {%- else -%}
-                {%- comment -%} srcset strings (ek baar banao, har jagah reuse) {%- endcomment -%}
+                {%- comment -%} Build srcset strings once and reuse them {%- endcomment -%}
                 {%- capture srcset_d -%}
                   {%- for w in desktop_widths -%}{%- assign wn = w | plus: 0 -%}{%- if wn <= img_d.width or forloop.first -%}{{ img_d | image_url: width: wn }} {{ wn }}w,{%- endif -%}{%- endfor -%}
                 {%- endcapture -%}
@@ -614,15 +618,15 @@
                     <img
                       src="{{ img_d | image_url: width: 1100 }}"
                       srcset="{{ srcset_d }}"
-                      sizes="100vw"
+                      sizes="{% if has_split %}50vw{% else %}100vw{% endif %}"
                       width="{{ img_d.width }}"
                       height="{{ img_d.height }}"
                       alt="{{ img_d.alt | escape }}"
                       style="{{ object_position }}"
                       {% if forloop.first -%}
-                        loading="eager" fetchpriority="high"
+                        loading="eager" fetchpriority="high" decoding="async"
                       {%- else -%}
-                        loading="lazy" decoding="async" class="lazyload scale-in"
+                        loading="lazy" decoding="async"
                       {%- endif %}
                     >
                   </picture>
@@ -654,15 +658,15 @@
                       <img
                         src="{{ img_d2 | image_url: width: 1100 }}"
                         srcset="{{ srcset_d2 }}"
-                        sizes="100vw"
+                        sizes="50vw"
                         width="{{ img_d2.width }}"
                         height="{{ img_d2.height }}"
                         alt="{{ img_d2.alt | escape }}"
                         style="{{ object_position }}"
                         {% if forloop.first -%}
-                          loading="eager"
+                          loading="eager" decoding="async"
                         {%- else -%}
-                          loading="lazy" decoding="async" class="lazyload scale-in"
+                          loading="lazy" decoding="async"
                         {%- endif %}
                       >
                     </picture>
@@ -1198,7 +1202,7 @@
           "type": "url",
           "id": "banner_link",
           "label": "Full Banner Link",
-          "info": "Pure banner par click karne se is link par jayega"
+          "info": "Clicking the banner will open this link"
         },
         {
           "type": "select",
