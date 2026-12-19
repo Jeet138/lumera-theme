@@ -1,0 +1,27 @@
+{%- comment -%} Estimated dispatch: today + 14 days to today + 21 days {%- endcomment -%}
+{%- assign now_ts = 'now' | date: '%s' | plus: 0 -%}
+{%- assign dispatch_from = now_ts | plus: 1209600 | date: '%b %-d, %Y' -%}
+{%- assign dispatch_to = now_ts | plus: 1814400 | date: '%b %-d, %Y' -%}
+
+<div class="estimate-dispatch">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>
+    <circle cx="12" cy="10" r="2.5"/>
+  </svg>
+  <span>Estimate Dispatch : 2-3 Weeks, Est ({{ dispatch_from }} to {{ dispatch_to }})</span>
+</div>
+
+<style>
+  .estimate-dispatch{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+    padding: 12px 0;
+    border-top: 1px solid #e5e5e5;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 14px;
+    color: #333;
+  }
+  .estimate-dispatch svg{ flex-shrink: 0; }
+</style>
