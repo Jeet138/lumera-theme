@@ -1570,542 +1570,572 @@
                             };
                           })();
                         </script>
-{% render 'estimate-dispatch' %}
-                        <div class="ring-engrave-row">
-                          {%- comment -%} ---------- RING SIZE ---------- {%- endcomment -%}
-                          <div class="product-size-selector">
-                            <label id="ring-size-label"> Ring Size: </label>
+                       {% render 'estimate-dispatch' %}
 
-                            <!-- Hidden input for Shopify -->
-                            <input
-                              type="hidden"
-                              name="properties[Ring Size]"
-                              id="ring-size-input"
-                              value=""
-                            >
+{%- comment -%}
+  Ready to Ship products: show only the fixed size(s) from the metafield.
+  Other products keep the full ring_sizes list defined earlier in this file.
+  Metafield value examples: "6.5" (single size) or "6, 6.5" (multiple sizes).
+{%- endcomment -%}
+{%- assign rts_size = product.metafields.custom.ready_ring_size.value | strip -%}
+{%- assign preselected_size = '' -%}
+{%- if product.tags contains 'Ready to Ship' and rts_size != blank -%}
+  {%- assign ring_sizes = rts_size | split: ',' -%}
+  {%- if ring_sizes.size == 1 -%}
+    {%- assign preselected_size = ring_sizes.first | strip -%}
+  {%- endif -%}
+{%- endif -%}
 
-                            <!-- Native select -->
-                            <select name="properties[Ring Size]" id="custom-size" style="display:none;">
-                              <option value="" selected>Select Ring Size</option>
-                              {% for size in ring_sizes %}
-                                <option value="{{ size }}">{{ size }}</option>
-                              {% endfor %}
-                            </select>
-                            <!-- Custom Ring Size Dropdown -->
-                            <div class="ring-custom-select" id="ring-size-dropdown">
-                              <div class="selected-option" id="selected-option" style="position: relative;">
-                                <span class="selected-option-text">Select Ring Size</span>
+<div class="ring-engrave-row">
+  {%- comment -%} ---------- RING SIZE ---------- {%- endcomment -%}
+  <div class="product-size-selector">
+    <label id="ring-size-label">
+      Ring Size:{% if preselected_size != blank %} {{ preselected_size }}{% endif %}
+    </label>
 
-                                <svg
-                                  class="orichi-dropdown-chevron"
-                                  width="12"
-                                  height="12"
-                                  viewBox="0 0 12 12"
-                                  fill="none"
-                                  style="position:absolute;right:-17;top:50%;transform:translateY(-50%);pointer-events:none;color:#555;"
-                                >
-                                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                                </svg>
-                              </div>
+    <!-- Hidden input for Shopify -->
+    <input
+      type="hidden"
+      name="properties[Ring Size]"
+      id="ring-size-input"
+      value="{{ preselected_size }}"
+    >
 
-                              <ul class="options-list" id="options-list">
-                                {% for size in ring_sizes %}
-                                  <li class="option-item" data-value="{{ size }}">{{ size }}</li>
-                                {% endfor %}
-                              </ul>
-                            </div>
-                          </div>
+    <!-- Native select -->
+    <select name="properties[Ring Size]" id="custom-size" style="display:none;">
+      <option value="" {% if preselected_size == blank %}selected{% endif %}>Select Ring Size</option>
+      {% for size in ring_sizes %}
+        {%- assign size_clean = size | strip -%}
+        <option value="{{ size_clean }}" {% if size_clean == preselected_size %}selected{% endif %}>
+          {{- size_clean -}}
+        </option>
+      {% endfor %}
+    </select>
 
-                          {%- comment -%} ---------- ENGRAVING (Optional, Free) ---------- {%- endcomment -%}
-                          <div class="engraving-field">
-                            <label class="engraving-label">
-                              Engraving <span class="engraving-optional">Optional · Free</span>
-                            </label>
+    <!-- Custom Ring Size Dropdown -->
+    <div class="ring-custom-select" id="ring-size-dropdown">
+      <div class="selected-option" id="selected-option" style="position: relative;">
+        <span class="selected-option-text">
+          {%- if preselected_size != blank -%}
+            {{ preselected_size }}
+          {%- else -%}
+            Select Ring Size
+          {%- endif -%}
+        </span>
 
-                            <button type="button" id="engraving-open" class="engraving-btn">
-                              <span id="engraving-btn-text">Add Engraving</span>
-                              <svg
-                                width="13"
-                                height="13"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                              >
-                                <path d="M12 20h9"></path>
-                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                              </svg>
-                            </button>
+        <svg
+          class="orichi-dropdown-chevron"
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          style="position:absolute;right:-17;top:50%;transform:translateY(-50%);pointer-events:none;color:#555;"
+        >
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
 
-                            <!-- Cart me jaane wale values (khali ho to Shopify khud ignore kar deta hai) -->
-                            <input type="hidden" name="properties[Engraving]" id="engraving-text-input" value="">
-                            <input
-                              type="hidden"
-                              name="properties[Engraving Font]"
-                              id="engraving-font-input"
-                              value=""
-                              disabled
-                            >
-                          </div>
-                        </div>
-                        <div id="ring-size-error" class="ring-size-error" style="display:none;">
-                          Please select a Ring size
-                        </div>
-                        <!-- Engraving Modal -->
-                        <div class="engraving-modal" id="engraving-modal" aria-hidden="true">
-                          <div
-                            class="engraving-modal__box"
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby="engraving-title"
-                          >
-                            <div class="engraving-modal__head">
-                              <h4 id="engraving-title">Add Engraving</h4>
-                              <button
-                                type="button"
-                                id="engraving-close"
-                                class="engraving-modal__close"
-                                aria-label="Close"
-                              >
-                                &times;
-                              </button>
-                            </div>
+      <ul class="options-list" id="options-list">
+        {% for size in ring_sizes %}
+          {%- assign size_clean = size | strip -%}
+          <li class="option-item" data-value="{{ size_clean }}">{{ size_clean }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
 
-                            <div class="engraving-modal__body">
-                              <!-- Ring band preview -->
-                              <div class="engraving-preview">
-                                <svg id="eng-svg" viewBox="0 250 2047 1700" aria-hidden="true">
-                                  <defs>
-                                    <!-- Text ka raasta: ring ke andar ki curve (image ke hisaab se set hai) -->
-                                    <path id="engPath" d="M560 1380 Q 1100 1185 1640 731"/>
-                                  </defs>
+  {%- comment -%} ---------- ENGRAVING (Optional, Free) ---------- {%- endcomment -%}
+  <div class="engraving-field">
+    <label class="engraving-label">
+      Engraving <span class="engraving-optional">Optional · Free</span>
+    </label>
 
-                                  <rect x="0" y="0" width="2047" height="2051" fill="#fff8f1"/>
+    <button type="button" id="engraving-open" class="engraving-btn">
+      <span id="engraving-btn-text">Add Engraving</span>
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+    </button>
 
-                                  <!-- Ring photo: Theme > Assets me 'engraving-ring-white.webp' naam se upload karo -->
-                                  <image
-                                    href="{{ 'engraving-ring-white.webp' | asset_url }}"
-                                    x="0" y="0" width="2047" height="2051"
-                                  />
+    <!-- Values sent to the cart (Shopify ignores empty properties) -->
+    <input type="hidden" name="properties[Engraving]" id="engraving-text-input" value="">
+    <input
+      type="hidden"
+      name="properties[Engraving Font]"
+      id="engraving-font-input"
+      value=""
+      disabled
+    >
+  </div>
+</div>
 
-                                  <!-- Engraving text (halka white shadow + main) -->
-                                  <text id="eng-text-shadow" fill="#ffffff" opacity=".6">
-                                    <textPath id="eng-tp-shadow" href="#engPath" startOffset="50%" text-anchor="middle"></textPath>
-                                  </text>
-                                  <text id="eng-text-main" fill="#3f4448" fill-opacity=".9">
-                                    <textPath id="eng-tp-main" href="#engPath" startOffset="50%" text-anchor="middle"></textPath>
-                                  </text>
-                                </svg>
-                              </div>
+<div id="ring-size-error" class="ring-size-error" style="display:none;">
+  Please select a Ring size
+</div>
 
-                              <div class="engraving-input-wrap">
-                                <input
-                                  type="text"
-                                  id="engraving-text"
-                                  maxlength="20"
-                                  placeholder="Add a personal message"
-                                  autocomplete="off"
-                                >
-                                <span id="engraving-count">0/20</span>
-                              </div>
+<!-- Engraving Modal -->
+<div class="engraving-modal" id="engraving-modal" aria-hidden="true">
+  <div
+    class="engraving-modal__box"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="engraving-title"
+  >
+    <div class="engraving-modal__head">
+      <h4 id="engraving-title">Add Engraving</h4>
+      <button
+        type="button"
+        id="engraving-close"
+        class="engraving-modal__close"
+        aria-label="Close"
+      >
+        &times;
+      </button>
+    </div>
 
-                              <div class="engraving-font-label">FONT</div>
-                              <div class="engraving-fonts">
-                                <button type="button" class="engraving-font-btn active" data-font="Script">
-                                  <span class="font-script" style="font-size:20px;">Aa</span>
-                                  <small>Script</small>
-                                </button>
-                                <button type="button" class="engraving-font-btn" data-font="Serif">
-                                  <span class="font-serif" style="font-size:18px;">Aa</span>
-                                  <small>Serif</small>
-                                </button>
-                                <button type="button" class="engraving-font-btn" data-font="Block">
-                                  <span class="font-block" style="font-size:16px;">AA</span>
-                                  <small>Block</small>
-                                </button>
-                              </div>
+    <div class="engraving-modal__body">
+      <!-- Ring band preview -->
+      <div class="engraving-preview">
+        <svg id="eng-svg" viewBox="0 250 2047 1700" aria-hidden="true">
+          <defs>
+            <!-- Text path: inner curve of the ring (tuned to the image) -->
+            <path id="engPath" d="M560 1380 Q 1100 1185 1640 731"/>
+          </defs>
 
-                              <button type="button" id="engraving-done" class="engraving-done">Done</button>
-                              <button type="button" id="engraving-clear" class="engraving-clear">
-                                Clear engraving
-                              </button>
-                            </div>
-                          </div>
-                        </div>
+          <rect x="0" y="0" width="2047" height="2051" fill="#fff8f1"/>
 
-                        <style>
-                          /* ===== Ring size + Engraving row ===== */
-                          .ring-engrave-row{
-                            display:flex !important;
-                            flex-wrap:nowrap !important;
-                            align-items:flex-start !important;
-                            gap:40px !important;
-                            margin-bottom:10px;
-                          }
-                          .ring-engrave-row > .product-size-selector,
-                          .ring-engrave-row > .engraving-field{
-                            width:auto !important;
-                            flex:0 0 auto !important;
-                            margin:0 !important;
-                            padding:0 !important;
-                          }
-                          .ring-engrave-row label{
-                            display:block !important;
-                            margin:0 0 6px 0 !important;
-                          }
+          <!-- Ring photo: upload to Theme > Assets as 'engraving-ring-white.webp' -->
+          <image
+            href="{{ 'engraving-ring-white.webp' | asset_url }}"
+            x="0" y="0" width="2047" height="2051"
+          />
 
-                          .engraving-field{ display:flex; flex-direction:column; align-items:flex-start; }
-                          .engraving-label{ font-size:14px; }
-                          .engraving-optional{ font-size:12px; color:#888; margin-left:4px; }
+          <!-- Engraving text (light white shadow + main) -->
+          <text id="eng-text-shadow" fill="#ffffff" opacity=".6">
+            <textPath id="eng-tp-shadow" href="#engPath" startOffset="50%" text-anchor="middle"></textPath>
+          </text>
+          <text id="eng-text-main" fill="#3f4448" fill-opacity=".9">
+            <textPath id="eng-tp-main" href="#engPath" startOffset="50%" text-anchor="middle"></textPath>
+          </text>
+        </svg>
+      </div>
 
-                          .engraving-btn{
-                            display:inline-flex; align-items:center; gap:8px;
-                            padding:8px 12px;
-                            border:0.5px solid #000; border-radius:4px;
-                            background:#fff; color:#171717;
-                            font-size:14px; cursor:pointer;
-                            max-width:200px;
-                          }
-                          .engraving-btn #engraving-btn-text{
-                            overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-                          }
-                          .engraving-btn.has-value{ background:#123f3a; color:#fff; border-color:#123f3a; }
+      <div class="engraving-input-wrap">
+        <input
+          type="text"
+          id="engraving-text"
+          maxlength="20"
+          placeholder="Add a personal message"
+          autocomplete="off"
+        >
+        <span id="engraving-count">0/20</span>
+      </div>
 
-                          /* ===== Modal ===== */
-                          .engraving-modal{
-                            display:none; position:fixed; inset:0; z-index:100000;
-                            background:rgba(0,0,0,.5);
-                            align-items:center; justify-content:center; padding:16px;
-                          }
-                          .engraving-modal.open{ display:flex; }
-                          .engraving-modal__box{
-                            width:100%; max-width:440px; max-height:92vh; overflow:auto;
-                            background:#fff8f1; border-radius:14px;
-                            box-shadow:0 20px 50px rgba(0,0,0,.3);
-                          }
-                          .engraving-modal__head{
-                            display:flex; align-items:center; justify-content:space-between;
-                            padding:18px 22px; background:#123f3a; color:#fff;
-                            border-radius:14px 14px 0 0;
-                          }
-                          .engraving-modal__head h4{ margin:0; color:#fff; font-size:18px; }
-                          .engraving-modal__close{
-                            background:none; border:0; color:#fff; font-size:26px; line-height:1; cursor:pointer;
-                          }
-                          .engraving-modal__body{ padding:20px 22px 22px; }
+      <div class="engraving-font-label">FONT</div>
+      <div class="engraving-fonts">
+        <button type="button" class="engraving-font-btn active" data-font="Script">
+          <span class="font-script" style="font-size:20px;">Aa</span>
+          <small>Script</small>
+        </button>
+        <button type="button" class="engraving-font-btn" data-font="Serif">
+          <span class="font-serif" style="font-size:18px;">Aa</span>
+          <small>Serif</small>
+        </button>
+        <button type="button" class="engraving-font-btn" data-font="Block">
+          <span class="font-block" style="font-size:16px;">AA</span>
+          <small>Block</small>
+        </button>
+      </div>
 
-                          .engraving-preview{
-                            margin-bottom:18px;
-                            background:#fff8f1;
-                            border-radius:8px;
-                            overflow:hidden;
-                            line-height:0;
-                          }
-                          .engraving-preview svg{ display:block; width:100%; height:auto; }
+      <button type="button" id="engraving-done" class="engraving-done">Done</button>
+      <button type="button" id="engraving-clear" class="engraving-clear">
+        Clear engraving
+      </button>
+    </div>
+  </div>
+</div>
 
-                          .engraving-input-wrap{ position:relative; margin-bottom:16px; }
-                          .engraving-input-wrap input{
-                            width:100%; height:48px; padding:0 56px 0 14px;
-                            border:1px solid #123f3a; border-radius:10px; background:#fff;
-                            font-size:18px; outline:none;
-                          }
-                          .engraving-input-wrap input:focus{ box-shadow:0 0 0 3px rgba(18,63,58,.15); }
-                          #engraving-count{
-                            position:absolute; right:14px; top:50%; transform:translateY(-50%);
-                            font-size:12px; color:#888;
-                          }
+<style>
+  /* ===== Ring size + Engraving row ===== */
+  .ring-engrave-row{
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    align-items:flex-start !important;
+    gap:40px !important;
+    margin-bottom:10px;
+  }
+  .ring-engrave-row > .product-size-selector,
+  .ring-engrave-row > .engraving-field{
+    width:auto !important;
+    flex:0 0 auto !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+  .ring-engrave-row label{
+    display:block !important;
+    margin:0 0 6px 0 !important;
+  }
 
-                          .engraving-font-label{ font-size:12px; letter-spacing:1px; color:#555; margin-bottom:8px; }
-                          .engraving-fonts{ display:flex; gap:10px; margin-bottom:18px; }
-                          .engraving-font-btn{
-                            flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
-                            padding:10px 6px; border:1px solid #ddd; border-radius:10px;
-                            background:#fff; color:#111; cursor:pointer;
-                          }
-                          .engraving-font-btn small{ font-size:12px; font-weight:600; }
-                          .engraving-font-btn.active{ background:#123f3a; border-color:#123f3a; color:#fff; }
+  .engraving-field{ display:flex; flex-direction:column; align-items:flex-start; }
+  .engraving-label{ font-size:14px; }
+  .engraving-optional{ font-size:12px; color:#888; margin-left:4px; }
 
-                          .engraving-done{
-                            display:block; width:100%; height:48px; border:0; border-radius:30px;
-                            background:#123f3a; color:#fff; font-size:15px; font-weight:600; cursor:pointer;
-                          }
-                          .engraving-clear{
-                            display:block; margin:14px auto 0; background:none; border:0;
-                            color:#123f3a; font-size:14px; cursor:pointer;
-                          }
+  .engraving-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 12px;
+    border:0.5px solid #000; border-radius:4px;
+    background:#fff; color:#171717;
+    font-size:14px; cursor:pointer;
+    max-width:200px;
+  }
+  .engraving-btn #engraving-btn-text{
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .engraving-btn.has-value{ background:#123f3a; color:#fff; border-color:#123f3a; }
 
-                          /* Fonts */
-                          .font-script{ font-family:'Brush Script MT','Segoe Script','Lucida Handwriting',cursive; }
-                          .font-serif{ font-family:Georgia,'Times New Roman',serif; }
-                          .font-block{ font-family:Arial,Helvetica,sans-serif; text-transform:uppercase; letter-spacing:2px; font-weight:600; }
+  /* ===== Modal ===== */
+  .engraving-modal{
+    display:none; position:fixed; inset:0; z-index:100000;
+    background:rgba(0,0,0,.5);
+    align-items:center; justify-content:center; padding:16px;
+  }
+  .engraving-modal.open{ display:flex; }
+  .engraving-modal__box{
+    width:100%; max-width:440px; max-height:92vh; overflow:auto;
+    background:#fff8f1; border-radius:14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.3);
+  }
+  .engraving-modal__head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 22px; background:#123f3a; color:#fff;
+    border-radius:14px 14px 0 0;
+  }
+  .engraving-modal__head h4{ margin:0; color:#fff; font-size:18px; }
+  .engraving-modal__close{
+    background:none; border:0; color:#fff; font-size:26px; line-height:1; cursor:pointer;
+  }
+  .engraving-modal__body{ padding:20px 22px 22px; }
 
-                          @media (max-width:767px){
-                            .ring-engrave-row{ gap:12px !important; }
-                            .engraving-btn{ max-width:150px; }
-                          }
-                          .ring-size-error{
-                            color:#e02b27;
-                            font-size:14px;
-                            margin:-2px 0 10px;
-                          }
-                          .ring-custom-select.has-error{
-                            border-color:#e02b27;
-                          }
-                        </style>
+  .engraving-preview{
+    margin-bottom:18px;
+    background:#fff8f1;
+    border-radius:8px;
+    overflow:hidden;
+    line-height:0;
+  }
+  .engraving-preview svg{ display:block; width:100%; height:auto; }
 
-                        <script>
-                          /* ===== Engraving modal ===== */
-                          (function () {
-                            if (window.__engravingInit) return;
-                            window.__engravingInit = true;
+  .engraving-input-wrap{ position:relative; margin-bottom:16px; }
+  .engraving-input-wrap input{
+    width:100%; height:48px; padding:0 56px 0 14px;
+    border:1px solid #123f3a; border-radius:10px; background:#fff;
+    font-size:18px; outline:none;
+  }
+  .engraving-input-wrap input:focus{ box-shadow:0 0 0 3px rgba(18,63,58,.15); }
+  #engraving-count{
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    font-size:12px; color:#888;
+  }
 
-                            var modal = document.getElementById('engraving-modal');
-                            var openBtn = document.getElementById('engraving-open');
-                            if (!modal || !openBtn) return;
+  .engraving-font-label{ font-size:12px; letter-spacing:1px; color:#555; margin-bottom:8px; }
+  .engraving-fonts{ display:flex; gap:10px; margin-bottom:18px; }
+  .engraving-font-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:10px 6px; border:1px solid #ddd; border-radius:10px;
+    background:#fff; color:#111; cursor:pointer;
+  }
+  .engraving-font-btn small{ font-size:12px; font-weight:600; }
+  .engraving-font-btn.active{ background:#123f3a; border-color:#123f3a; color:#fff; }
 
-                            // Modal ko body me shift karo (sticky/overflow ki problem se bachne ke liye)
-                            document.body.appendChild(modal);
+  .engraving-done{
+    display:block; width:100%; height:48px; border:0; border-radius:30px;
+    background:#123f3a; color:#fff; font-size:15px; font-weight:600; cursor:pointer;
+  }
+  .engraving-clear{
+    display:block; margin:14px auto 0; background:none; border:0;
+    color:#123f3a; font-size:14px; cursor:pointer;
+  }
 
-                            var closeBtn = document.getElementById('engraving-close');
-                            var textInput = document.getElementById('engraving-text');
-                            var countEl = document.getElementById('engraving-count');
-                            var doneBtn = document.getElementById('engraving-done');
-                            var clearBtn = document.getElementById('engraving-clear');
-                            var btnText = document.getElementById('engraving-btn-text');
-                            var fontBtns = modal.querySelectorAll('.engraving-font-btn');
-                            var hidText = document.getElementById('engraving-text-input');
-                            var hidFont = document.getElementById('engraving-font-input');
+  /* Fonts */
+  .font-script{ font-family:'Brush Script MT','Segoe Script','Lucida Handwriting',cursive; }
+  .font-serif{ font-family:Georgia,'Times New Roman',serif; }
+  .font-block{ font-family:Arial,Helvetica,sans-serif; text-transform:uppercase; letter-spacing:2px; font-weight:600; }
 
-                            var currentFont = 'Script';
+  @media (max-width:767px){
+    .ring-engrave-row{ gap:12px !important; }
+    .engraving-btn{ max-width:150px; }
+  }
+  .ring-size-error{
+    color:#e02b27;
+    font-size:14px;
+    margin:-2px 0 10px;
+  }
+  .ring-custom-select.has-error{
+    border-color:#e02b27;
+  }
+</style>
 
-                            var fontFamily = {
-                              Script: "'Brush Script MT','Segoe Script','Lucida Handwriting',cursive",
-                              Serif: "Georgia,'Times New Roman',serif",
-                              Block: 'Arial,Helvetica,sans-serif',
-                            };
-                            // image 2047px wide ke hisaab se base size / letter-spacing
-                            var fontSize = { Script: 105, Serif: 78, Block: 70 };
-                            var letterSp = { Script: 0, Serif: 36, Block: 38 };
+<script>
+  /* ===== Engraving modal ===== */
+  (function () {
+    if (window.__engravingInit) return;
+    window.__engravingInit = true;
 
-                            function updatePreview() {
-                              var v = textInput.value.trim();
-                              var shown = v || 'Your message';
-                              if (currentFont !== 'Script') shown = shown.toUpperCase();
+    var modal = document.getElementById('engraving-modal');
+    var openBtn = document.getElementById('engraving-open');
+    if (!modal || !openBtn) return;
 
-                              var tpMain = document.getElementById('eng-tp-main');
-                              var tpShadow = document.getElementById('eng-tp-shadow');
-                              var tMain = document.getElementById('eng-text-main');
-                              var tShadow = document.getElementById('eng-text-shadow');
-                              var pathEl = document.getElementById('engPath');
-                              if (!tpMain || !tMain) return;
+    // Move the modal to body (avoids sticky/overflow problems)
+    document.body.appendChild(modal);
 
-                              tpMain.textContent = shown;
-                              tpShadow.textContent = shown;
+    var closeBtn = document.getElementById('engraving-close');
+    var textInput = document.getElementById('engraving-text');
+    var countEl = document.getElementById('engraving-count');
+    var doneBtn = document.getElementById('engraving-done');
+    var clearBtn = document.getElementById('engraving-clear');
+    var btnText = document.getElementById('engraving-btn-text');
+    var fontBtns = modal.querySelectorAll('.engraving-font-btn');
+    var hidText = document.getElementById('engraving-text-input');
+    var hidFont = document.getElementById('engraving-font-input');
 
-                              var size = fontSize[currentFont];
-                              var spacing = letterSp[currentFont];
-                              var weight = currentFont === 'Block' ? '600' : '400';
+    var currentFont = 'Script';
 
-                              [tMain, tShadow].forEach(function (t) {
-                                t.style.fontFamily = fontFamily[currentFont];
-                                t.style.fontWeight = weight;
-                                t.style.fontSize = size + 'px';
-                                t.style.letterSpacing = spacing + 'px';
-                              });
+    var fontFamily = {
+      Script: "'Brush Script MT','Segoe Script','Lucida Handwriting',cursive",
+      Serif: "Georgia,'Times New Roman',serif",
+      Block: 'Arial,Helvetica,sans-serif',
+    };
+    // Base font size / letter-spacing for the 2047px wide image
+    var fontSize = { Script: 105, Serif: 78, Block: 70 };
+    var letterSp = { Script: 0, Serif: 36, Block: 38 };
 
-                              // Lamba text ho to apne aap chhota ho jaye (modal khula ho tabhi measure hota hai)
-                              try {
-                                var avail = pathEl.getTotalLength() * 0.88;
-                                var len = tpMain.getComputedTextLength();
-                                if (len > avail) {
-                                  var k = avail / len;
-                                  size = size * k;
-                                  spacing = spacing * k;
-                                  [tMain, tShadow].forEach(function (t) {
-                                    t.style.fontSize = size + 'px';
-                                    t.style.letterSpacing = spacing + 'px';
-                                  });
-                                }
-                              } catch (err) {}
+    function updatePreview() {
+      var v = textInput.value.trim();
+      var shown = v || 'Your message';
+      if (currentFont !== 'Script') shown = shown.toUpperCase();
 
-                              // text ko band ke beech me laane ke liye
-                              tpMain.setAttribute('dy', (size * 0.35).toFixed(1));
-                              tpShadow.setAttribute('dy', (size * 0.35 + 3).toFixed(1));
+      var tpMain = document.getElementById('eng-tp-main');
+      var tpShadow = document.getElementById('eng-tp-shadow');
+      var tMain = document.getElementById('eng-text-main');
+      var tShadow = document.getElementById('eng-text-shadow');
+      var pathEl = document.getElementById('engPath');
+      if (!tpMain || !tMain) return;
 
-                              tMain.style.opacity = v ? '1' : '.45';
-                              countEl.textContent = textInput.value.length + '/20';
-                            }
+      tpMain.textContent = shown;
+      tpShadow.textContent = shown;
 
-                            function setFont(font) {
-                              currentFont = font;
-                              fontBtns.forEach(function (b) {
-                                b.classList.toggle('active', b.getAttribute('data-font') === font);
-                              });
-                              updatePreview();
-                            }
+      var size = fontSize[currentFont];
+      var spacing = letterSp[currentFont];
+      var weight = currentFont === 'Block' ? '600' : '400';
 
-                            function openModal() {
-                              // Pehle se saved value wapas dikhao
-                              modal.classList.add('open');
-                              modal.setAttribute('aria-hidden', 'false');
-                              textInput.value = hidText.value || '';
-                              setFont(hidFont.value || currentFont);
-                              setTimeout(function () {
-                                textInput.focus();
-                              }, 50);
-                            }
+      [tMain, tShadow].forEach(function (t) {
+        t.style.fontFamily = fontFamily[currentFont];
+        t.style.fontWeight = weight;
+        t.style.fontSize = size + 'px';
+        t.style.letterSpacing = spacing + 'px';
+      });
 
-                            function closeModal() {
-                              modal.classList.remove('open');
-                              modal.setAttribute('aria-hidden', 'true');
-                            }
+      // Shrink long text automatically (can only be measured while the modal is open)
+      try {
+        var avail = pathEl.getTotalLength() * 0.88;
+        var len = tpMain.getComputedTextLength();
+        if (len > avail) {
+          var k = avail / len;
+          size = size * k;
+          spacing = spacing * k;
+          [tMain, tShadow].forEach(function (t) {
+            t.style.fontSize = size + 'px';
+            t.style.letterSpacing = spacing + 'px';
+          });
+        }
+      } catch (err) {}
 
-                            function clearAll() {
-                              hidText.value = '';
-                              hidFont.value = '';
-                              hidFont.disabled = true;
-                              textInput.value = '';
-                              btnText.textContent = 'Add Engraving';
-                              openBtn.classList.remove('has-value');
-                              updatePreview();
-                            }
+      // Center the text on the band
+      tpMain.setAttribute('dy', (size * 0.35).toFixed(1));
+      tpShadow.setAttribute('dy', (size * 0.35 + 3).toFixed(1));
 
-                            function save() {
-                              var v = textInput.value.trim();
-                              if (v) {
-                                hidText.value = v;
-                                hidFont.value = currentFont;
-                                hidFont.disabled = false;
-                                btnText.textContent = '"' + v + '"';
-                                openBtn.classList.add('has-value');
-                              } else {
-                                clearAll();
-                              }
-                              closeModal();
-                            }
+      tMain.style.opacity = v ? '1' : '.45';
+      countEl.textContent = textInput.value.length + '/20';
+    }
 
-                            openBtn.addEventListener('click', openModal);
-                            closeBtn.addEventListener('click', closeModal);
-                            doneBtn.addEventListener('click', save);
-                            clearBtn.addEventListener('click', function () {
-                              clearAll();
-                              closeModal();
-                            });
+    function setFont(font) {
+      currentFont = font;
+      fontBtns.forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-font') === font);
+      });
+      updatePreview();
+    }
 
-                            textInput.addEventListener('input', updatePreview);
+    function openModal() {
+      // Restore the previously saved value
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      textInput.value = hidText.value || '';
+      setFont(hidFont.value || currentFont);
+      setTimeout(function () {
+        textInput.focus();
+      }, 50);
+    }
 
-                            // Enter dabane par product form submit na ho
-                            textInput.addEventListener('keydown', function (e) {
-                              if (e.key === 'Enter') {
-                                e.preventDefault();
-                                save();
-                              }
-                            });
+    function closeModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
 
-                            fontBtns.forEach(function (b) {
-                              b.addEventListener('click', function () {
-                                setFont(b.getAttribute('data-font'));
-                              });
-                            });
+    function clearAll() {
+      hidText.value = '';
+      hidFont.value = '';
+      hidFont.disabled = true;
+      textInput.value = '';
+      btnText.textContent = 'Add Engraving';
+      openBtn.classList.remove('has-value');
+      updatePreview();
+    }
 
-                            // Bahar (dark area) click par band
-                            modal.addEventListener('click', function (e) {
-                              if (e.target === modal) closeModal();
-                            });
-                            document.addEventListener('keydown', function (e) {
-                              if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
-                            });
+    function save() {
+      var v = textInput.value.trim();
+      if (v) {
+        hidText.value = v;
+        hidFont.value = currentFont;
+        hidFont.disabled = false;
+        btnText.textContent = '"' + v + '"';
+        openBtn.classList.add('has-value');
+      } else {
+        clearAll();
+      }
+      closeModal();
+    }
 
-                            updatePreview();
-                          })();
-                        </script>
+    openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    doneBtn.addEventListener('click', save);
+    clearBtn.addEventListener('click', function () {
+      clearAll();
+      closeModal();
+    });
 
-                        <script>
-                          /* ===== Ring size dropdown ===== */
-                          (function () {
-                            if (window.__ringSizeInit) return;
-                            window.__ringSizeInit = true;
+    textInput.addEventListener('input', updatePreview);
 
-                            function getEls() {
-                              return {
-                                dropdown: document.getElementById('ring-size-dropdown'),
-                                list: document.getElementById('options-list'),
-                                selected: document.getElementById('selected-option'),
-                                label: document.getElementById('ring-size-label'),
-                                hiddenInput: document.getElementById('ring-size-input'),
-                                nativeSelect: document.getElementById('custom-size'),
-                              };
-                            }
+    // Pressing Enter must not submit the product form
+    textInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        save();
+      }
+    });
 
-                            function closeList() {
-                              var e = getEls();
-                              if (e.list) e.list.classList.remove('show');
-                            }
+    fontBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        setFont(b.getAttribute('data-font'));
+      });
+    });
 
-                            function setSize(value) {
-                              var e = getEls();
-                              if (!e.dropdown) return;
+    // Close when clicking the dark backdrop
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
 
-                              var textEl = e.selected.querySelector('.selected-option-text');
-                              if (textEl) textEl.textContent = value;
+    updatePreview();
+  })();
+</script>
 
-                              if (e.label) e.label.textContent = 'Ring Size: ' + value;
-                              if (e.hiddenInput) e.hiddenInput.value = value;
-                              if (e.nativeSelect) e.nativeSelect.value = value;
+<script>
+  /* ===== Ring size dropdown ===== */
+  (function () {
+    if (window.__ringSizeInit) return;
+    window.__ringSizeInit = true;
 
-                              // error hatao
-                              var err = document.getElementById('ring-size-error');
-                              if (err) err.style.display = 'none';
-                              if (e.dropdown) e.dropdown.classList.remove('has-error');
-                            }
+    function getEls() {
+      return {
+        dropdown: document.getElementById('ring-size-dropdown'),
+        list: document.getElementById('options-list'),
+        selected: document.getElementById('selected-option'),
+        label: document.getElementById('ring-size-label'),
+        hiddenInput: document.getElementById('ring-size-input'),
+        nativeSelect: document.getElementById('custom-size'),
+      };
+    }
 
-                            // Capture phase: purane theme JS se conflict (double toggle) nahi hoga
-                            document.addEventListener(
-                              'click',
-                              function (event) {
-                                var e = getEls();
-                                if (!e.dropdown) return;
+    function closeList() {
+      var e = getEls();
+      if (e.list) e.list.classList.remove('show');
+    }
 
-                                var item = event.target.closest('#options-list .option-item');
-                                var box = event.target.closest('#ring-size-dropdown');
+    function setSize(value) {
+      var e = getEls();
+      if (!e.dropdown) return;
 
-                                // Option select
-                                if (item) {
-                                  event.stopImmediatePropagation();
-                                  setSize(item.getAttribute('data-value'));
-                                  closeList();
-                                  return;
-                                }
+      var textEl = e.selected.querySelector('.selected-option-text');
+      if (textEl) textEl.textContent = value;
 
-                                // Dropdown open / close
-                                if (box) {
-                                  event.stopImmediatePropagation();
-                                  e.list.classList.toggle('show');
+      if (e.label) e.label.textContent = 'Ring Size: ' + value;
+      if (e.hiddenInput) e.hiddenInput.value = value;
+      if (e.nativeSelect) e.nativeSelect.value = value;
 
-                                  // open hone par selected option ko view me laao
-                                  if (e.list.classList.contains('show')) {
-                                    var current = e.hiddenInput ? e.hiddenInput.value : '';
-                                    var active = e.list.querySelector('.option-item[data-value="' + current + '"]');
-                                    if (active) e.list.scrollTop = active.offsetTop - 40;
-                                  }
-                                  return;
-                                }
+      // Remove the error state
+      var err = document.getElementById('ring-size-error');
+      if (err) err.style.display = 'none';
+      if (e.dropdown) e.dropdown.classList.remove('has-error');
+    }
 
-                                // Bahar click -> close
-                                closeList();
-                              },
-                              true
-                            );
+    // Capture phase: avoids conflicts (double toggle) with the old theme JS
+    document.addEventListener(
+      'click',
+      function (event) {
+        var e = getEls();
+        if (!e.dropdown) return;
 
-                            // Esc se close
-                            document.addEventListener('keydown', function (ev) {
-                              if (ev.key === 'Escape') closeList();
-                            });
-                          })();
-                        </script>
+        var item = event.target.closest('#options-list .option-item');
+        var box = event.target.closest('#ring-size-dropdown');
+
+        // Option selected
+        if (item) {
+          event.stopImmediatePropagation();
+          setSize(item.getAttribute('data-value'));
+          closeList();
+          return;
+        }
+
+        // Toggle dropdown open / close
+        if (box) {
+          event.stopImmediatePropagation();
+          e.list.classList.toggle('show');
+
+          // When opened, scroll the selected option into view
+          if (e.list.classList.contains('show')) {
+            var current = e.hiddenInput ? e.hiddenInput.value : '';
+            var active = e.list.querySelector('.option-item[data-value="' + current + '"]');
+            if (active) e.list.scrollTop = active.offsetTop - 40;
+          }
+          return;
+        }
+
+        // Click outside -> close
+        closeList();
+      },
+      true
+    );
+
+    // Close on Esc
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') closeList();
+    });
+  })();
+</script>
                       {%- endif -%}
 
                       {%- comment -%}
@@ -2160,9 +2190,7 @@
                               </div>
 
                               <button type="button" id="pers-done" class="pers-done">Done</button>
-                              <button type="button" id="pers-clear" class="pers-clear">
-                                Clear note
-                              </button>
+                              <button type="button" id="pers-clear" class="pers-clear">Clear note</button>
                             </div>
                           </div>
                         </div>
@@ -2241,7 +2269,9 @@
                               modal.setAttribute('aria-hidden', 'false');
                               textInput.value = hidText.value || '';
                               updateCount();
-                              setTimeout(function () { textInput.focus(); }, 50);
+                              setTimeout(function () {
+                                textInput.focus();
+                              }, 50);
                             }
 
                             function closeModal() {
@@ -2272,10 +2302,15 @@
                             openBtn.addEventListener('click', openModal);
                             closeBtn.addEventListener('click', closeModal);
                             doneBtn.addEventListener('click', save);
-                            clearBtn.addEventListener('click', function () { clearAll(); closeModal(); });
+                            clearBtn.addEventListener('click', function () {
+                              clearAll();
+                              closeModal();
+                            });
                             textInput.addEventListener('input', updateCount);
 
-                            modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+                            modal.addEventListener('click', function (e) {
+                              if (e.target === modal) closeModal();
+                            });
                             document.addEventListener('keydown', function (e) {
                               if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
                             });
