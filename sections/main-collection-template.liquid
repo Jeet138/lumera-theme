@@ -1063,44 +1063,44 @@
               {% endif %}
             "
           >
-           {%- assign visible_product_count = 0 -%}
+            {%- assign visible_product_count = 0 -%}
 
-{%- for product in collection.products -%}
-  {%- assign is_premium_product = false -%}
+            {%- for product in collection.products -%}
+              {%- assign is_premium_product = false -%}
 
-  {%- for product_collection in product.collections -%}
-    {%- if product_collection.handle == 'home-page-all' -%}
-      {%- assign is_premium_product = true -%}
-      {%- break -%}
-    {%- endif -%}
-  {%- endfor -%}
+              {%- for product_collection in product.collections -%}
+                {%- if product_collection.handle == 'home-page-all' -%}
+                  {%- assign is_premium_product = true -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
 
-  {%- comment -%} Hide Ready to Ship products inside the Engagement Ring collection {%- endcomment -%}
-  {%- assign hide_ready_to_ship = false -%}
-  {%- if collection.handle == 'engagement-ring' and product.tags contains 'Ready to Ship' -%}
-    {%- assign hide_ready_to_ship = true -%}
-  {%- endif -%}
+              {%- comment -%} Hide Ready to Ship products inside the Engagement Ring collection {%- endcomment -%}
+              {%- assign hide_ready_to_ship = false -%}
+              {%- if collection.handle == 'engagement-ring' and product.tags contains 'Ready to Ship' -%}
+                {%- assign hide_ready_to_ship = true -%}
+              {%- endif -%}
 
-  {%- unless hide_ready_to_ship -%}
-    {%- unless is_premium_product and collection.handle != 'home-page-all' and customer == null -%}
-      <li class="grid__item {{ gridProduct }}" data-product-id="{{ product.id }}">
-        {%- liquid
-          assign enable_edit_item = section.settings.enable_edit_item
-          assign select_item = section.settings.select_item
-        -%}
+              {%- unless hide_ready_to_ship -%}
+                {%- unless is_premium_product and collection.handle != 'home-page-all' and customer == null -%}
+                  <li class="grid__item {{ gridProduct }}" data-product-id="{{ product.id }}">
+                    {%- liquid
+                      assign enable_edit_item = section.settings.enable_edit_item
+                      assign select_item = section.settings.select_item
+                    -%}
 
-        {%- render 'product-card',
-          product: product,
-          size_image_grid: size_image_grid,
-          cover_contain: cover_contain,
-          enable_edit_item: enable_edit_item,
-          select_item: select_item,
-          collection: collection
-        -%}
-      </li>
-    {%- endunless -%}
-  {%- endunless -%}
-{%- endfor -%}
+                    {%- render 'product-card',
+                      product: product,
+                      size_image_grid: size_image_grid,
+                      cover_contain: cover_contain,
+                      enable_edit_item: enable_edit_item,
+                      select_item: select_item,
+                      collection: collection
+                    -%}
+                  </li>
+                {%- endunless -%}
+              {%- endunless -%}
+            {%- endfor -%}
           </ul>
           {% case type_pagi %}
             {% when 'click' %}
@@ -1159,39 +1159,39 @@
 </div>
 {%- if collection.handle == 'ready-to-ship' -%}
   <style>
- /* Diagonal corner ribbon (top-right of product image) */
-.rts-ribbon {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 110px;
-  height: 110px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-}
+     /* Diagonal corner ribbon (top-right of product image) */
+    .rts-ribbon {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 110px;
+      height: 110px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
 
-.rts-ribbon span {
-  position: absolute;
-  right: -40px;
-  top: 22px;
-  width: 160px;
-  padding: 6px 0;
-  text-align: center;
-  background: #FEF8F1; /* dark green */
-  color: #0b3d2e;
-  font-family: Georgia, serif;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  transform: rotate(45deg);
-  transform-origin: center;
-}
+    .rts-ribbon span {
+      position: absolute;
+      right: -40px;
+      top: 22px;
+      width: 160px;
+      padding: 6px 0;
+      text-align: center;
+      background: #FEF8F1; /* dark green */
+      color: #0b3d2e;
+      font-family: Georgia, serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      transform: rotate(45deg);
+      transform-origin: center;
+    }
 
-@media (max-width: 749px) {
-  .rts-ribbon { width: 85px; height: 85px; }
-  .rts-ribbon span { right: -34px; top: 16px; width: 125px; font-size: 10px; padding: 4px 0; }
-}
+    @media (max-width: 749px) {
+      .rts-ribbon { width: 85px; height: 85px; }
+      .rts-ribbon span { right: -34px; top: 16px; width: 125px; font-size: 10px; padding: 4px 0; }
+    }
   </style>
 
   <script>
