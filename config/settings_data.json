@@ -2635,12 +2635,12 @@
       },
       "6143736321357441667": {
         "type": "shopify://apps/tidio-live-chat-chatbots/blocks/app-embed/1002274d-fb18-4939-98f6-5f05a8deeadc",
-        "disabled": false,
+        "disabled": true,
         "settings": {}
       },
       "15683396631634586217": {
         "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
-        "disabled": true,
+        "disabled": false,
         "settings": {
           "greeting_message": "Hi 👋 Welcome to Lumera Fine Jewellery!\n\nHow can we help you today? 💎\n\n• Find my perfect ring\n• Diamond & jewellery questions\n• Ring size help\n• Order & delivery\n• Custom jewellery\n• Talk to an expert",
           "show_featured_products": true,
