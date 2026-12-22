@@ -54,6 +54,38 @@
     }
   }
 {%- endstyle -%}
+{%- if section.settings.sidebar_enable -%}
+<style>
+  /* The sidebar is whatever comes after the content column */
+  .article-main article.row > :first-child ~ :not(style):not(script) {
+    position: -webkit-sticky;
+    position: sticky;
+    z-index: 5;
+  }
+
+  /* Tablet and desktop: stick below the header */
+  @media screen and (min-width: 768px) {
+    .article-main article.row > :first-child ~ :not(style):not(script) {
+      top: 100px; /* change to match your header height */
+      align-self: flex-start;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+  }
+
+  /* Mobile: stick to the bottom of the screen while reading */
+  @media screen and (max-width: 767px) {
+    .article-main article.row > :first-child ~ :not(style):not(script) {
+      bottom: 0;
+      max-height: 35vh;
+      overflow-y: auto;
+      background: #fff;
+      padding-top: 12px;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
+    }
+  }
+</style>
+{%- endif -%}
 {%- liquid
   assign new_comment = false
   if comment and comment.created_at
