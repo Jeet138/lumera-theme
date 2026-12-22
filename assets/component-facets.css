@@ -1333,7 +1333,7 @@ input.mobile-facets__checkbox {
 .color_grid .facet-checkbox svg{
   display: none;
 }
-.facets_bg{
+/* .facets_bg{
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -1341,7 +1341,7 @@ input.mobile-facets__checkbox {
   margin: 0px 8px 0 0;
   background-position: center;
   border:1px solid rgba(0, 0, 0, .1);
-}
+} */
 .color_q.color_grid .facets_bg{
   border-radius: 0;
 }
