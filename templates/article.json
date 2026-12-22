@@ -35,6 +35,7 @@
     },
     "41de82a4-89b0-45fd-83c7-8ac696436d08": {
       "type": "line",
+      "disabled": true,
       "settings": {
         "animation": "",
         "paddingsection": "64px 0px 64px 0px",
