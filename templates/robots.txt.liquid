@@ -5,45 +5,21 @@
   =========================================================
 {% endcomment %}
 
-User-agent: *
+{% for group in robots.default_groups %}
+  {{- group.user_agent }}
 
-# ==============================
-# PRIVATE / CHECKOUT PAGES
-# ==============================
-Disallow: /admin
-Disallow: /cart
-Disallow: /checkout
-Disallow: /account
-Disallow: /orders
+  {%- for rule in group.rules -%}
+    {{ rule }}
+  {%- endfor -%}
 
-# ==============================
-# INTERNAL SEARCH
-# ==============================
-Disallow: /search
+  {%- if group.user_agent.value == '*' -%}
+    {{ 'Disallow: /*?*filter.*' }}
+  {%- endif -%}
 
-# ==============================
-# DUPLICATE / FILTER URLs
-# ==============================
-Disallow: /collections/*+*
-Disallow: /*?sort_by=*
-Disallow: /*?filter*
-Disallow: /*?variant=*
-
-# ==============================
-# SHOPIFY INTERNAL / APP URLs
-# ==============================
-Disallow: /apps/
-Disallow: /services/
-Disallow: /recommendations/products
-
-# ==============================
-# IMPORTANT SEO PAGES
-# ==============================
-Allow: /
-Allow: /products/
-Allow: /collections/
-Allow: /pages/
-Allow: /blogs/
+  {%- if group.sitemap != blank -%}
+    {{ group.sitemap }}
+  {%- endif -%}
+{% endfor %}
 
 # ==============================
 # SITEMAP
