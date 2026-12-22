@@ -10,7 +10,7 @@
 {%- assign now_ts = 'now' | date: '%s' | plus: 0 -%}
 
 {%- if is_ready_to_ship -%}
-  {%- assign dispatch_label = '2-3 Days' -%}
+  {%- assign dispatch_label = '7-9 Days' -%}
   {%- assign dispatch_from = now_ts | plus: 172800 | date: '%b %-d, %Y' -%}
   {%- assign dispatch_to = now_ts | plus: 259200 | date: '%b %-d, %Y' -%}
 {%- else -%}
