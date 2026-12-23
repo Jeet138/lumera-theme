@@ -354,6 +354,34 @@
     color: #c9a227;
     padding-left: 4px;
   }
+    /* Flyout sub-menu */
+  .site-header .mega-flat-list li.lj-has-sub { position: relative !important; }
+  .site-header .mega-flat-list li.lj-has-sub > a::after {
+    content: "\203A";
+    float: right;
+    margin-left: 24px;
+  }
+  .site-header .mega-flat-list .lj-flyout {
+    position: absolute;
+    top: -12px;
+    left: 100%;
+    z-index: 20;
+    min-width: 200px;
+    margin: 0;
+    padding: 12px 22px;
+    list-style: none;
+    background: #fdf8f2;
+    border-radius: 6px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s;
+  }
+  .site-header .mega-flat-list li.lj-has-sub:hover > .lj-flyout,
+  .site-header .mega-flat-list li.lj-has-sub:focus-within > .lj-flyout {
+    opacity: 1;
+    visibility: visible;
+  }
 </style>
 
 <script>
