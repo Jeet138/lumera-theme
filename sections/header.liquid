@@ -225,6 +225,9 @@
     .site-header .mega-flat-list li.lj-has-sub:hover > .lj-flyout,
     .site-header .mega-flat-list li.lj-has-sub:focus-within > .lj-flyout { visibility: visible; }
 
+    .site-header .lj-flyout a { display: flex; align-items: center; gap: 12px; }
+    .site-header .lj-flyout .lj-sub-img { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
+
     /* Engagement Ring: preview image and 2 column shapes */
     .site-header .menudesk-left .meganav.has-hover-preview,
     .site-header .menudesk-right .meganav.has-hover-preview {
@@ -297,6 +300,13 @@
     'cathedral': '{{ 'ring-cathedral.jpg' | asset_url }}'
   };
 
+  /* Sub-menu images: key is the menu item title in lowercase */
+  window.MENU_SUB_IMAGES = {
+    'dangle and drop': '{{ 'dangle-and-drop.png' | asset_url }}',
+    'hoops and huggies': '{{ 'hoops-and-huggies.png' | asset_url }}',
+    'stud': '{{ 'stud.png' | asset_url }}'
+  };
+
   (function () {
     /* Keep the drawer as a direct child of body */
     var drawers = document.querySelectorAll('#NavDrawer');
@@ -331,7 +341,19 @@
         if (g.subs.length) {
           var fly = document.createElement('ul');
           fly.className = 'lj-flyout';
-          g.subs.forEach(function (s) { fly.appendChild(copyLink(s)); });
+          g.subs.forEach(function (s) {
+            var sub = copyLink(s);
+            var src = window.MENU_SUB_IMAGES[textOf(s).toLowerCase()];
+            if (src) {
+              var img = document.createElement('img');
+              img.src = src;
+              img.alt = '';
+              img.className = 'lj-sub-img';
+              img.loading = 'lazy';
+              sub.firstChild.insertBefore(img, sub.firstChild.firstChild);
+            }
+            fly.appendChild(sub);
+          });
           item.className = 'lj-has-sub';
           item.appendChild(fly);
         }
@@ -420,6 +442,7 @@
 {%- if template != 'customers/login' -%}
   {% render 'popup-login' -%}
 {%- endif -%}
+
 {% schema %}
 {
   "name": "Header ",
