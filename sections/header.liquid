@@ -354,34 +354,6 @@
     color: #c9a227;
     padding-left: 4px;
   }
-    /* Flyout sub-menu */
-  .site-header .mega-flat-list li.lj-has-sub { position: relative !important; }
-  .site-header .mega-flat-list li.lj-has-sub > a::after {
-    content: "\203A";
-    float: right;
-    margin-left: 24px;
-  }
-  .site-header .mega-flat-list .lj-flyout {
-    position: absolute;
-    top: -12px;
-    left: 100%;
-    z-index: 20;
-    min-width: 200px;
-    margin: 0;
-    padding: 12px 22px;
-    list-style: none;
-    background: #fdf8f2;
-    border-radius: 6px;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s;
-  }
-  .site-header .mega-flat-list li.lj-has-sub:hover > .lj-flyout,
-  .site-header .mega-flat-list li.lj-has-sub:focus-within > .lj-flyout {
-    opacity: 1;
-    visibility: visible;
-  }
 </style>
 
 <script>
@@ -431,49 +403,27 @@
           mega.classList.add('meganav-compact');
           if (li) li.classList.add('mega-li-compact');
 
-          /        /* Build a vertical list; third-level links open as a flyout */
-        var allLinks = Array.prototype.slice.call(mega.querySelectorAll('a'));
-        var groups = [];
-        allLinks.forEach(function (a) {
-          if (a.closest('.mega-heading')) {
-            groups.push({ head: a, subs: [] });
-          } else if (groups.length) {
-            groups[groups.length - 1].subs.push(a);
+          /* Agar andar sirf headings hain (koi 3rd-level link nahi) to simple vertical list banao */
+          var allLinks = Array.prototype.slice.call(mega.querySelectorAll('a'));
+          var headLinks = allLinks.filter(function (a) { return a.closest('.mega-heading'); });
+          var subLinks  = allLinks.filter(function (a) { return !a.closest('.mega-heading'); });
+
+          if (headLinks.length && !subLinks.length) {
+            var flat = document.createElement('ul');
+            flat.className = 'mega-flat-list';
+            headLinks.forEach(function (a) {
+              var item = document.createElement('li');
+              var link = document.createElement('a');
+              link.href = a.getAttribute('href');
+              link.textContent = a.textContent.replace(/\s+/g, ' ').trim();
+              item.appendChild(link);
+              flat.appendChild(item);
+            });
+            Array.prototype.forEach.call(mega.children, function (ch) { ch.style.display = 'none'; });
+            mega.appendChild(flat);
+            mega.classList.add('meganav-flat');
           }
-        });
-
-        var hasSubs = groups.some(function (g) { return g.subs.length; });
-        var isFine = topLink && /fine/i.test(topLink.textContent);
-
-        if (groups.length && (isFine || !hasSubs)) {
-          var copyLink = function (a) {
-            var item = document.createElement('li');
-            var link = document.createElement('a');
-            link.href = a.getAttribute('href');
-            link.textContent = a.textContent.replace(/\s+/g, ' ').trim();
-            item.appendChild(link);
-            return item;
-          };
-
-          var flat = document.createElement('ul');
-          flat.className = 'mega-flat-list';
-
-          groups.forEach(function (g) {
-            var item = copyLink(g.head);
-            if (g.subs.length) {
-              item.className = 'lj-has-sub';
-              var fly = document.createElement('ul');
-              fly.className = 'lj-flyout';
-              g.subs.forEach(function (s) { fly.appendChild(copyLink(s)); });
-              item.appendChild(fly);
-            }
-            flat.appendChild(item);
-          });
-
-          Array.prototype.forEach.call(mega.children, function (ch) { ch.style.display = 'none'; });
-          mega.appendChild(flat);
-          mega.classList.add('meganav-flat');
-        
+          return; /* parent li relative hi rahega */
         }
 
         var el = mega.parentElement;
