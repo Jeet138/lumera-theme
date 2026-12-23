@@ -403,27 +403,49 @@
           mega.classList.add('meganav-compact');
           if (li) li.classList.add('mega-li-compact');
 
-          /* Agar andar sirf headings hain (koi 3rd-level link nahi) to simple vertical list banao */
-          var allLinks = Array.prototype.slice.call(mega.querySelectorAll('a'));
-          var headLinks = allLinks.filter(function (a) { return a.closest('.mega-heading'); });
-          var subLinks  = allLinks.filter(function (a) { return !a.closest('.mega-heading'); });
-
-          if (headLinks.length && !subLinks.length) {
-            var flat = document.createElement('ul');
-            flat.className = 'mega-flat-list';
-            headLinks.forEach(function (a) {
-              var item = document.createElement('li');
-              var link = document.createElement('a');
-              link.href = a.getAttribute('href');
-              link.textContent = a.textContent.replace(/\s+/g, ' ').trim();
-              item.appendChild(link);
-              flat.appendChild(item);
-            });
-            Array.prototype.forEach.call(mega.children, function (ch) { ch.style.display = 'none'; });
-            mega.appendChild(flat);
-            mega.classList.add('meganav-flat');
+          /        /* Build a vertical list; third-level links open as a flyout */
+        var allLinks = Array.prototype.slice.call(mega.querySelectorAll('a'));
+        var groups = [];
+        allLinks.forEach(function (a) {
+          if (a.closest('.mega-heading')) {
+            groups.push({ head: a, subs: [] });
+          } else if (groups.length) {
+            groups[groups.length - 1].subs.push(a);
           }
-          return; /* parent li relative hi rahega */
+        });
+
+        var hasSubs = groups.some(function (g) { return g.subs.length; });
+        var isFine = topLink && /fine/i.test(topLink.textContent);
+
+        if (groups.length && (isFine || !hasSubs)) {
+          var copyLink = function (a) {
+            var item = document.createElement('li');
+            var link = document.createElement('a');
+            link.href = a.getAttribute('href');
+            link.textContent = a.textContent.replace(/\s+/g, ' ').trim();
+            item.appendChild(link);
+            return item;
+          };
+
+          var flat = document.createElement('ul');
+          flat.className = 'mega-flat-list';
+
+          groups.forEach(function (g) {
+            var item = copyLink(g.head);
+            if (g.subs.length) {
+              item.className = 'lj-has-sub';
+              var fly = document.createElement('ul');
+              fly.className = 'lj-flyout';
+              g.subs.forEach(function (s) { fly.appendChild(copyLink(s)); });
+              item.appendChild(fly);
+            }
+            flat.appendChild(item);
+          });
+
+          Array.prototype.forEach.call(mega.children, function (ch) { ch.style.display = 'none'; });
+          mega.appendChild(flat);
+          mega.classList.add('meganav-flat');
+        
         }
 
         var el = mega.parentElement;
